@@ -7,10 +7,12 @@ import StudentTimetable from './pages/student/Timetable'
 import StudentAssignments from './pages/student/Assignments'
 import StudyMaterial from './pages/student/StudyMaterial'
 import AiTutor from './pages/student/AiTutor'
+import Messages from './pages/student/Messages'
 import TeacherDashboard from './pages/teacher/Dashboard'
 import TeacherAttendance from './pages/teacher/Attendance'
 import AdminDashboard from './pages/admin/Dashboard'
 import ComingSoon from './pages/shared/ComingSoon'
+import Community from './pages/student/Community'
 
 const soon = (role, title, emoji) => (
   <ComingSoon role={role} title={title} emoji={emoji} />
@@ -31,8 +33,8 @@ export default function App() {
         <Route path="/student/assignments" element={<StudentAssignments />} />
         <Route path="/student/materials" element={<StudyMaterial />} />
         <Route path="/student/ai-tutor" element={<AiTutor />} />
-        <Route path="/student/community" element={soon('student', 'Community', '👥')} />
-        <Route path="/student/messages" element={soon('student', 'Messages', '💬')} />
+       <Route path="/student/community" element={<Community />} />
+        <Route path="/student/messages" element={<Messages />} />
 
         {/* TEACHER */}
         <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
