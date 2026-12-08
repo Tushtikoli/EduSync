@@ -15,7 +15,12 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 # Create the database engine
 # This is the actual connection to PostgreSQL
-engine = create_engine(DATABASE_URL.replace("postgresql+psycopg://", "postgresql+psycopg2://").replace("postgresql://", "postgresql+psycopg2://"))
+engine = create_engine(
+    DATABASE_URL.replace("postgresql+psycopg://", "postgresql+psycopg2://").replace("postgresql://", "postgresql+psycopg2://"),
+    pool_pre_ping=True,
+    pool_recycle=300,
+    connect_args={"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 5},
+)
 
 # SessionLocal is used to create database sessions
 # A session is like opening and closing a connection to the database
