@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import api from '../../services/api'
+import UpcomingEvents from '../../components/UpcomingEvents'
 
 function getGreeting() {
   const hour = new Date().getHours()
@@ -269,6 +270,10 @@ export default function StudentDashboard() {
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', position: 'relative', zIndex: 1}}>
           <AssignmentsList assignments={assignments} />
           <RecentAnnouncements announcements={announcements} loading={loading} />
+        </div>
+
+        <div style={{position: 'relative', zIndex: 1}}>
+          <UpcomingEvents />
         </div>
       </div>
     </DashboardLayout>
