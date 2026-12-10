@@ -21,6 +21,7 @@ from app.models import community as community_models
 import app.models.result
 import app.models.admin_ext
 from app.routes import admin
+from app.routes import admin_ai
 
 load_dotenv()
 
@@ -60,6 +61,7 @@ app.include_router(community.router)
 app.include_router(updates.router)
 app.include_router(admin.router)
 app.include_router(admin.complaints_router)
+app.include_router(admin_ai.router)
 UPLOADS = Path(__file__).resolve().parents[1] / 'uploads'
 UPLOADS.mkdir(exist_ok=True)
 app.mount('/uploads', StaticFiles(directory=str(UPLOADS)), name='uploads')

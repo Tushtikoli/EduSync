@@ -16,6 +16,7 @@ const LINKS = {
     ['AI', 'AI Tutor', '/student/ai-tutor', 'Stuck? Ask AI Tutor to explain it simple.'],
     ['CM', 'Community', '/student/community', 'Posts, snaps and campus events.'],
     ['MS', 'Messages', '/student/messages', 'Chat with friends. Bad words get a red flag.'],
+    ['CP', 'Complaints', '/student/complaints', 'Have a problem? Tell the office here.'],
   ],
   teacher: [
     ['DB', 'Dashboard', '/teacher/dashboard', 'Your day at a glance.'],
@@ -26,6 +27,7 @@ const LINKS = {
     ['RS', 'Result', '/teacher/result', 'Enter marks, save draft, then Publish for students.'],
     ['AI', 'AI Assistant', '/teacher/ai-assistant', 'Let AI help with lesson plans.'],
     ['CM', 'Community', '/teacher/community', 'Campus posts and events.'],
+    ['CP', 'Complaints', '/teacher/complaints', 'Have a problem? Tell the office here.'],
   ],
   admin: [
     ['DB', 'Dashboard', '/admin/dashboard', 'Whole campus at a glance.'],
@@ -35,10 +37,15 @@ const LINKS = {
     ['TT', 'Timetable', '/admin/timetable', 'Campus timetable.'],
     ['FE', 'Fees', '/admin/fees', 'Fee status and dues.'],
     ['RP', 'Reports', '/admin/reports', 'Reports for the office.'],
+    ['TA', 'Teacher Attendance', '/admin/teacher-attendance', 'Admin tool: Teacher Attendance.'],
+    ['O', 'Office', '/admin/office', 'Admin tool: Office.'],
+    ['C', 'Complaints', '/admin/complaints', 'Admin tool: Complaints.'],
+    ['AA', 'Ai Assistant', '/admin/ai-assistant', 'Admin tool: Ai Assistant.'],
+    ['E', 'Events', '/admin/events', 'Admin tool: Events.'],
   ],
 }
 
-export default function Sidebar({ role = 'student' }) {
+export default function Sidebar({ role = 'student', open = false, onClose = () => {} }) {
   const navigate = useNavigate()
   const items = LINKS[role] || LINKS.student
 
@@ -54,11 +61,14 @@ export default function Sidebar({ role = 'student' }) {
   }
 
   return (
-    <aside style={{
-      position: 'fixed', top: 0, left: 0, bottom: 0, width: 240,
-      background: 'white', boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
-      borderRight: '2.5px solid #1B1340', zIndex: 50,
-    }}>
+    <aside
+      className={'es-sidebar' + (open ? ' open' : '')}
+      style={{
+        position: 'fixed', top: 0, left: 0, bottom: 0, width: 240,
+        background: 'white', boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
+        borderRight: '2.5px solid #1B1340', zIndex: 50,
+      }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '1.25rem 1.25rem 0.75rem' }}>
         <div className="float-a" style={{
           width: 42, height: 42, borderRadius: 14, background: '#6C4DFF', color: '#FFF9EE',
@@ -73,6 +83,7 @@ export default function Sidebar({ role = 'student' }) {
           <NavLink
             key={path}
             to={path}
+            onClick={onClose}
             data-buddy={tip}
             className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
             style={{ '--chip': COLORS[i % COLORS.length] }}

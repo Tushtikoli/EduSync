@@ -59,6 +59,10 @@ def _is_teacher(user: User) -> bool:
     return user.role == UserRole.TEACHER
 
 
+def _is_staff(user: User) -> bool:
+    return user.role in (UserRole.TEACHER, UserRole.ADMIN)
+
+
 def _remove_file(name: str) -> None:
     try:
         (UPLOAD_DIR / Path(name).name).unlink(missing_ok=True)
@@ -77,8 +81,8 @@ def _to_out(row: CampusUpdate, author: User, me: User) -> UpdateOut:
         expires_at=row.expires_at,
         author_id=row.author_id,
         author_name=author.full_name,
-        author_role="Teacher" if _is_teacher(author) else "Student",
-        can_delete=_is_teacher(me) or row.author_id == me.id,
+        author_role="Admin" if author.role == UserRole.ADMIN else ("Teacher" if _is_teacher(author) else "Student"),
+        can_delete=_is_staff(me) or row.author_id == me.id,
     )
 
 
@@ -168,7 +172,7 @@ def delete_update(
     row = db.query(CampusUpdate).filter(CampusUpdate.id == update_id).first()
     if not row:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Update not found")
-    if not (_is_teacher(me) or row.author_id == me.id):
+    if not (_is_staff(me) or row.author_id == me.id):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can delete only your own update")
     _remove_file(row.image_path)
     db.delete(row)

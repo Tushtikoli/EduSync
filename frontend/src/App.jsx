@@ -18,6 +18,8 @@ import TeacherDashboard from './pages/teacher/Dashboard'
 import TeacherAttendance from './pages/teacher/Attendance'
 import TeacherResult from './pages/teacher/Result'
 import TeacherAiAssistant from './pages/teacher/AiAssistant'
+import AdminRoutes from './pages/admin/AdminRoutes'
+import SendComplaint from './pages/SendComplaint'
 import TeacherCommunity from './pages/teacher/Community'
 import TeacherEvents from './pages/teacher/Events'
 import TeacherTimetable from './pages/teacher/Timetable'
@@ -46,6 +48,9 @@ export default function App() {
         <Route path="/student/id" element={<DigitalId />} />
         <Route path="/student/timetable" element={<StudentTimetable />} />
         <Route path="/student/assignments" element={<StudentAssignments />} />
+        <Route path="/admin/*" element={<AdminRoutes />} />
+        <Route path="/student/complaints" element={<SendComplaint role="student" />} />
+        <Route path="/teacher/complaints" element={<SendComplaint role="teacher" />} />
         <Route path="/student/result" element={<StudentResult />} />
         <Route path="/student/materials" element={<StudyMaterial />} />
         <Route path="/student/ai-tutor" element={<AiTutor />} />
@@ -67,12 +72,7 @@ export default function App() {
         <Route path="/teacher/online-lectures" element={<OnlineLectures role="teacher" />} />
         {/* ADMIN */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/students" element={soon('admin', 'Students', 'ST')} />
-        <Route path="/admin/teachers" element={soon('admin', 'Teachers', 'TC')} />
-        <Route path="/admin/departments" element={soon('admin', 'Departments', 'DP')} />
         <Route path="/admin/timetable" element={soon('admin', 'Timetable', 'TT')} />
-        <Route path="/admin/fees" element={soon('admin', 'Fees', 'FE')} />
-        <Route path="/admin/reports" element={soon('admin', 'Reports', 'RP')} />
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

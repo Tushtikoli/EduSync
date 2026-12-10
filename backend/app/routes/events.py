@@ -11,11 +11,17 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user, require_teacher, require_student
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.models.event import Event, EventRSVP
 from app.schemas.teacher import EventCreate, EventUpdate, EventOut, ReservationOut
 
 router = APIRouter(prefix="/events", tags=["Events"])
+
+
+def require_staff(user: User = Depends(get_current_user)) -> User:
+    if user.role not in (UserRole.TEACHER, UserRole.ADMIN):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Teachers and admin only")
+    return user
 
 
 def _naive_utc(dt: datetime) -> datetime:
@@ -56,7 +62,7 @@ def _get_own_event(db: Session, event_id: UUID, teacher: User) -> Event:
     event = db.query(Event).filter(Event.id == event_id).first()
     if not event:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
-    if event.created_by != teacher.id:
+    if event.created_by != teacher.id and teacher.role != UserRole.ADMIN:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can manage only your own events")
     return event
 
@@ -83,7 +89,7 @@ def list_events(
 def create_event(
     data: EventCreate,
     db: Session = Depends(get_db),
-    teacher: User = Depends(require_teacher),
+    teacher: User = Depends(require_staff),
 ):
     event = Event(
         title=data.title,
@@ -104,7 +110,7 @@ def update_event(
     event_id: UUID,
     data: EventUpdate,
     db: Session = Depends(get_db),
-    teacher: User = Depends(require_teacher),
+    teacher: User = Depends(require_staff),
 ):
     event = _get_own_event(db, event_id, teacher)
     changes = data.model_dump(exclude_unset=True)
@@ -128,7 +134,7 @@ def update_event(
 def delete_event(
     event_id: UUID,
     db: Session = Depends(get_db),
-    teacher: User = Depends(require_teacher),
+    teacher: User = Depends(require_staff),
 ):
     event = _get_own_event(db, event_id, teacher)
     db.query(EventRSVP).filter(EventRSVP.event_id == event.id).delete()
@@ -140,7 +146,7 @@ def delete_event(
 def list_reservations(
     event_id: UUID,
     db: Session = Depends(get_db),
-    teacher: User = Depends(require_teacher),
+    teacher: User = Depends(require_staff),
 ):
     event = _get_own_event(db, event_id, teacher)
     rows = (

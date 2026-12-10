@@ -9,7 +9,7 @@ const BG = ['#D4CCFF', '#FFC2BC', '#A8F0E8']
 
 // <UpcomingEvents />          student: real RSVP
 // <UpcomingEvents teacher />  teacher: see all events, no RSVP
-export default function UpcomingEvents({ teacher = false }) {
+export default function UpcomingEvents({ teacher = false, admin = false }) {
   const nav = useNavigate()
   const [events, setEvents] = useState([])
   const [err, setErr] = useState('')
@@ -45,9 +45,9 @@ export default function UpcomingEvents({ teacher = false }) {
               <div style={{ padding: '16px 20px 20px' }}>
                 <h3 style={{ margin: '0 0 4px' }}>{ev.title}</h3>
                 <p style={{ margin: '0 0 14px', fontSize: '0.85rem', fontWeight: 500, color: 'rgba(27,19,64,0.7)' }}>
-                  {fmtDay(ev.event_date)} {'\u00B7'} {ev.location} {'\u00B7'} {teacher ? `${ev.seats_taken}/${ev.seat_limit} seats` : `${ev.seats_left} seats left`}
+                  {fmtDay(ev.event_date)} {'\u00B7'} {ev.location} {'\u00B7'} {(teacher || admin) ? `${ev.seats_taken}/${ev.seat_limit} seats` : `${ev.seats_left} seats left`}
                 </p>
-                {teacher ? (
+                {admin ? null : teacher ? (
                   <button onClick={() => nav('/teacher/events')}
                     style={{ padding: '10px 28px', borderRadius: 999, border: '2.5px solid ' + INK, background: '#111', color: 'white', fontWeight: 700, cursor: 'pointer' }}>
                     Open
