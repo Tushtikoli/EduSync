@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
 
@@ -32,7 +32,7 @@ const QUICK = [
   { to: '/teacher/attendance', tag: 'AT', label: 'Mark attendance', bg: C.aqua },
   { to: '/teacher/online-lectures', tag: 'LC', label: 'Live classes', bg: C.violet },
   { to: '/teacher/assignments', tag: 'AS', label: 'Assignments', bg: C.sun },
-  { to: '/teacher/materials', tag: 'SM', label: 'Study material', bg: C.lime },
+  { to: '/teacher/result', tag: 'RS', label: 'Result', bg: C.lime },
   { to: '/teacher/events', tag: 'EV', label: 'Events', bg: C.coral },
 ]
 

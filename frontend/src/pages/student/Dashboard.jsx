@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import { Icon } from '../../components/Icons'
+import ResultCard from '../../components/ResultCard'
 
 const INK = '#1B1340'
 const NAME = localStorage.getItem('full_name') || 'Student'
@@ -135,6 +136,9 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+
+      {/* MY RESULT */}
+      <div style={{ marginTop: 30 }}><ResultCard /></div>
 
       {/* WEEK + STREAK */}
       <h2 style={title}>This Week</h2>
