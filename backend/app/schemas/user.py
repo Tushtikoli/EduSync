@@ -3,6 +3,7 @@
 # Pydantic validates the data automatically
 
 from pydantic import BaseModel, EmailStr
+from typing import Literal
 from enum import Enum
 from uuid import UUID
 from datetime import datetime
