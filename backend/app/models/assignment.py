@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Text, DateTime, Boolean, Enum, ForeignKey
+from sqlalchemy import Column, String, Text, DateTime, Boolean, Enum, ForeignKey, Integer, Float
 from sqlalchemy.dialects.postgresql import UUID
 from app.core.database import Base
 import enum
@@ -22,6 +22,7 @@ class Assignment(Base):
     deadline = Column(DateTime, nullable=False)
     status = Column(Enum(AssignmentStatus), default=AssignmentStatus.ACTIVE)
     created_at = Column(DateTime, default=datetime.utcnow)
+    max_marks = Column(Integer, default=10)          # NEW
 
 class Submission(Base):
     __tablename__ = "submissions"
@@ -32,3 +33,9 @@ class Submission(Base):
     content = Column(Text, nullable=True)
     submitted_at = Column(DateTime, default=datetime.utcnow)
     is_late = Column(Boolean, default=False)
+    # NEW: file + grading
+    file_name = Column(String(255), nullable=True)
+    file_path = Column(String(500), nullable=True)
+    marks = Column(Float, nullable=True)
+    remark = Column(String(500), nullable=True)
+    graded_at = Column(DateTime, nullable=True)

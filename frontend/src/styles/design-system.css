@@ -1,39 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --color-bg: #dce8f5;
-  --color-surface: rgba(255,255,255,0.7);
-  --color-border: rgba(176,196,222,0.5);
-  --color-text-primary: #1a1a2e;
-  --color-text-secondary: #4a5568;
-  --color-text-muted: #8898aa;
-  --color-accent: #ff8c69;
-  --color-accent-hover: #ff7043;
-  --color-success: #48bb78;
-  --color-danger: #ff6b6b;
-  --color-warning: #ff8c69;
-  --color-sidebar-bg: #b8d4f0;
-  --color-sidebar-text: #2d3748;
-  --color-sidebar-active: #1a1a2e;
-  --shadow-sm: 0 2px 8px rgba(176,196,222,0.4);
-  --shadow-md: 0 4px 16px rgba(176,196,222,0.5);
-  --shadow-lg: 0 8px 32px rgba(176,196,222,0.6);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --color-bg: #F7F5FF;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: var(--font-sans);
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-  line-height: 1.6;
+body, button, input, select, textarea {
+  font-family: 'Poppins', system-ui, sans-serif;
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #dce8f5; }
-::-webkit-scrollbar-thumb { background: rgba(255,140,105,0.4); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,140,105,0.7); }
+h1, h2, h3 {
+  font-weight: 800;
+  color: #2B2D42;
+}
+
+.pill-btn {
+  background: #111;
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 999px;
+}

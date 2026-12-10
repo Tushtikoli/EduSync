@@ -1,571 +1,231 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
-import api from '../../services/api'
-import UpcomingEvents from '../../components/UpcomingEvents'
+import { Icon } from '../../components/Icons'
 
-function getGreeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour < 17) return 'Good afternoon'
-  return 'Good evening'
-}
+const INK = '#1B1340'
+const NAME = localStorage.getItem('full_name') || 'Student'
+const FIRST = NAME.split(' ')[0]
+const hour = new Date().getHours()
+const GREET = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+const TODAY = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-function getGreetingEmoji() {
-  const hour = new Date().getHours()
-  if (hour < 12) return '🌸'
-  if (hour < 17) return '✨'
-  return '🌙'
-}
+const OVERVIEW = [
+  { label: 'Classes Today', value: 4, suffix: '', percent: 60, bg: '#FFE08A', color: '#FFC83D', icon: Icon.book, tip: '4 classes today. 2 done soon. Check Timetable for rooms.' },
+  { label: 'Assignments Due', value: 3, suffix: '', percent: 40, bg: '#FFC2BC', color: '#FF6B6B', icon: Icon.exam, tip: '3 assignments waiting. Do the nearest deadline first.' },
+  { label: 'Attendance', value: 78, suffix: '%', percent: 78, bg: '#A8F0E8', color: '#27D3C3', icon: Icon.clock, tip: '78% now. Most colleges want 75% to sit exams. Keep going.' },
+  { label: 'Online Lectures', value: 2, suffix: '', percent: 50, bg: '#E4FA9C', color: '#8FBF00', icon: Icon.video, tip: '2 live classes coming. Open Online Lectures to join.' },
+]
 
-export default function StudentDashboard() {
-  const name = localStorage.getItem('full_name') || 'Student'
-  const firstName = name.split(' ')[0]
-  const today = new Date().toLocaleDateString('en-IN', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-  })
-  const [announcements, setAnnouncements] = useState([])
-  const [classes, setClasses] = useState([])
-  const [assignments, setAssignments] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [timetableLoading, setTimetableLoading] = useState(true)
-  const [mounted, setMounted] = useState(false)
+const WEEK = [['Mon', 70], ['Tue', 40], ['Wed', 85], ['Thu', 60], ['Fri', 90]]
+const WEEK_COLORS = ['#FF6B6B', '#FFC83D', '#6C4DFF', '#27D3C3', '#C6F432']
 
+const STREAK = [['M', true], ['T', true], ['W', true], ['T', true], ['F', false]]
+
+const EXAMS = [
+  { sub: 'Data Structures', date: '18 Dec', days: 9, prep: 70, color: '#6C4DFF', bg: '#D4CCFF' },
+  { sub: 'DBMS', date: '21 Dec', days: 12, prep: 45, color: '#FF6B6B', bg: '#FFC2BC' },
+  { sub: 'Operating Systems', date: '24 Dec', days: 15, prep: 25, color: '#27D3C3', bg: '#A8F0E8' },
+]
+
+const EVENTS = [
+  { title: 'Campus Hackathon', when: '13 Dec 2026 · Main Auditorium', icon: Icon.laptop, color: '#6C4DFF', bg: '#D4CCFF', tip: 'Hackathon in 4 days. Form a team of 3 or 4.' },
+  { title: 'Guest Lecture: AI in Industry', when: '15 Dec 2026 · Seminar Hall', icon: Icon.lecture, color: '#FF6B6B', bg: '#FFC2BC', tip: 'Guest speaker from industry. Good chance to ask about jobs.' },
+  { title: 'Annual Sports Meet', when: '20 Dec 2026 · College Ground', icon: Icon.trophy, color: '#27D3C3', bg: '#A8F0E8', tip: 'Sports Meet on 20 Dec. Join a team or come cheer.' },
+]
+
+function useCount(to, ms = 900) {
+  const [n, setN] = useState(0)
   useEffect(() => {
-    setTimeout(() => setMounted(true), 100)
-    api.get('/announcements/').then(res => setAnnouncements(res.data)).catch(console.error).finally(() => setLoading(false))
-    api.get('/timetable/today?department=BSc IT&semester=5').then(res => setClasses(res.data)).catch(console.error).finally(() => setTimetableLoading(false))
-    api.get('/assignments/?department=BSc IT&semester=5').then(res => setAssignments(res.data)).catch(console.error)
+    let raf, start
+    const step = (t) => {
+      if (!start) start = t
+      const k = Math.min((t - start) / ms, 1)
+      setN(Math.round(to * k))
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [to, ms])
+  return n
+}
+
+function Count({ to, suffix = '' }) {
+  const n = useCount(to)
+  return <>{n}{suffix}</>
+}
+
+function Ring({ percent, size = 84, color, children }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setOn(true), 150)
+    return () => clearTimeout(t)
+  }, [])
+  const r = (size - 14) / 2
+  const c = 2 * Math.PI * r
+  return (
+    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(27,19,64,0.12)" strokeWidth="11" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="11" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={on ? c * (1 - percent / 100) : c}
+          style={{ transition: 'stroke-dashoffset 1.2s cubic-bezier(0.2, 0.8, 0.2, 1)' }} />
+      </svg>
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.85rem', color: INK }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function Rocket() {
+  return (
+    <svg className="float-a" width="170" height="170" viewBox="0 0 120 120">
+      <path d="M60 8c18 14 26 38 20 66H40C34 46 42 22 60 8z" fill="#FFF9EE" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+      <circle cx="60" cy="42" r="10" fill="#27D3C3" stroke={INK} strokeWidth="3.5" />
+      <path d="M40 60L24 84l20-6zM80 60l16 24-20-6z" fill="#FF6B6B" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+      <path className="sync-flame" d="M48 78c4 14 8 22 12 28 4-6 8-14 12-28z" fill="#FFC83D" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+const title = { margin: '30px 0 14px', fontSize: '1.45rem', fontWeight: 700 }
+
+export default function Dashboard() {
+  const [going, setGoing] = useState({})
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setOn(true), 200)
+    return () => clearTimeout(t)
   }, [])
 
   return (
     <DashboardLayout role="student">
-      <style>{`
-        @keyframes float-bubble {
-          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
-          33% { transform: translateY(-20px) rotate(5deg); opacity: 0.9; }
-          66% { transform: translateY(-10px) rotate(-3deg); opacity: 0.75; }
-        }
-        @keyframes slide-up {
-          from { opacity: 0; transform: translateY(30px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pop-in {
-          0% { transform: scale(0.5); opacity: 0; }
-          70% { transform: scale(1.05); }
-          100% { transform: scale(1); opacity: 1; }
-        }
-        @keyframes shimmer {
-          0% { background-position: -200% center; }
-          100% { background-position: 200% center; }
-        }
-        @keyframes wave {
-          0%, 100% { transform: scaleY(1); }
-          50% { transform: scaleY(0.4); }
-        }
-        @keyframes peach-glow {
-          0%, 100% { box-shadow: 0 8px 30px rgba(255,140,105,0.3); }
-          50% { box-shadow: 0 8px 50px rgba(255,140,105,0.5), 0 0 80px rgba(255,180,100,0.2); }
-        }
-        @keyframes lavender-glow {
-          0%, 100% { box-shadow: 0 4px 20px rgba(155,142,196,0.2); }
-          50% { box-shadow: 0 4px 30px rgba(155,142,196,0.4); }
-        }
-        @keyframes bounce-dot {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.4); }
-        }
-        .stat-card {
-          transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-        }
-        .stat-card:hover {
-          transform: translateY(-8px) scale(1.03) !important;
-        }
-        .class-row {
-          transition: all 0.25s ease !important;
-        }
-        .class-row:hover {
-          transform: translateX(6px) !important;
-          background: rgba(255,140,105,0.1) !important;
-        }
-        .announce-card {
-          transition: all 0.25s ease !important;
-        }
-        .announce-card:hover {
-          transform: translateY(-3px) scale(1.01) !important;
-          box-shadow: 0 8px 25px rgba(155,142,196,0.25) !important;
-        }
-        .assign-card {
-          transition: all 0.25s ease !important;
-        }
-        .assign-card:hover {
-          transform: translateX(6px) !important;
-        }
-      `}</style>
-
-      <div style={{maxWidth: '1200px', margin: '0 auto', position: 'relative'}}>
-
-        {[...Array(8)].map((_, i) => (
-          <div key={i} style={{
-            position: 'fixed',
-            left: `${[10,25,70,85,15,60,40,90][i]}%`,
-            top: `${[20,60,15,70,40,30,80,50][i]}%`,
-            width: `${[20,30,15,25,18,22,28,16][i]}px`,
-            height: `${[20,30,15,25,18,22,28,16][i]}px`,
-            borderRadius: '50%',
-            background: ['rgba(255,140,105,0.3)','rgba(155,142,196,0.3)','rgba(255,179,153,0.4)','rgba(176,196,222,0.5)','rgba(255,140,105,0.2)','rgba(155,142,196,0.2)','rgba(255,220,180,0.4)','rgba(200,220,240,0.4)'][i],
-            animation: `float-bubble ${[6,8,7,9,5,8,6,7][i]}s ease-in-out ${[0,1,2,0.5,1.5,2.5,1,3][i]}s infinite`,
-            pointerEvents: 'none', zIndex: 0,
-            backdropFilter: 'blur(2px)',
-          }} />
-        ))}
-
-        <div style={{
-          position: 'relative', zIndex: 1,
-          borderRadius: '28px', padding: '2.5rem',
-          marginBottom: '2rem', overflow: 'hidden',
-          background: 'linear-gradient(135deg, #ff8c69 0%, #ffb347 40%, #ffd5b8 70%, #e8d5f5 100%)',
-          boxShadow: '0 8px 40px rgba(255,140,105,0.4), 0 0 0 1px rgba(255,255,255,0.3)',
-          animation: mounted ? 'slide-up 0.7s ease forwards, peach-glow 4s ease-in-out 1s infinite' : 'none',
-        }}>
-          <div style={{
-            position: 'absolute', top: '-80px', right: '-80px',
-            width: '300px', height: '300px', borderRadius: '50%',
-            background: 'rgba(255,255,255,0.15)',
-            animation: 'float-bubble 8s ease-in-out infinite',
-          }} />
-          <div style={{
-            position: 'absolute', bottom: '-60px', left: '30%',
-            width: '200px', height: '200px', borderRadius: '50%',
-            background: 'rgba(255,255,255,0.1)',
-            animation: 'float-bubble 6s ease-in-out 1s infinite',
-          }} />
-          <div style={{
-            position: 'absolute', top: '20px', right: '200px',
-            width: '100px', height: '100px', borderRadius: '50%',
-            background: 'rgba(155,142,196,0.2)',
-            animation: 'float-bubble 7s ease-in-out 2s infinite',
-          }} />
-
-          <div style={{position: 'relative', zIndex: 2}}>
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-              background: 'rgba(255,255,255,0.3)', borderRadius: '999px',
-              padding: '0.4rem 1.2rem', marginBottom: '1.25rem',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.5)',
-            }}>
-              <div style={{
-                width: '8px', height: '8px', borderRadius: '50%',
-                background: '#fff',
-                animation: 'bounce-dot 1.5s ease-in-out infinite',
-              }} />
-              <span style={{color: 'white', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.05em'}}>
-                SMART CAMPUS OS
-              </span>
-            </div>
-
-            <h1 style={{
-              fontSize: '2.5rem', fontWeight: '900',
-              color: 'white', letterSpacing: '-0.03em',
-              marginBottom: '0.5rem',
-              textShadow: '0 2px 20px rgba(255,100,50,0.3)',
-            }}>
-              {getGreeting()}, {firstName}! {getGreetingEmoji()}
-            </h1>
-            <p style={{color: 'rgba(255,255,255,0.8)', fontSize: '1rem', marginBottom: '2rem'}}>
-              {today}
-            </p>
-
-            <div style={{display: 'flex', gap: '1rem', flexWrap: 'wrap'}}>
-              {[
-                { label: 'Classes Today', value: timetableLoading ? '...' : `${classes.length}`, emoji: '🎓' },
-                { label: 'Assignments Due', value: `${assignments.length}`, emoji: '📋' },
-                { label: 'Attendance', value: '78%', emoji: '📊' },
-              ].map((item, i) => (
-                <div key={i} style={{
-                  background: 'rgba(255,255,255,0.3)',
-                  backdropFilter: 'blur(15px)',
-                  borderRadius: '20px', padding: '1rem 1.5rem',
-                  display: 'flex', alignItems: 'center', gap: '1rem',
-                  border: '1px solid rgba(255,255,255,0.5)',
-                  cursor: 'pointer', transition: 'all 0.3s ease',
-                  animation: `pop-in 0.5s ease ${i * 0.15 + 0.3}s both`,
-                  boxShadow: '0 4px 15px rgba(255,100,50,0.1)',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.transform = 'scale(1.06) translateY(-3px)'
-                  e.currentTarget.style.background = 'rgba(255,255,255,0.45)'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.transform = 'scale(1) translateY(0)'
-                  e.currentTarget.style.background = 'rgba(255,255,255,0.3)'
-                }}
-                >
-                  <span style={{fontSize: '2rem'}}>{item.emoji}</span>
-                  <div>
-                    <p style={{color: 'rgba(255,255,255,0.8)', fontSize: '0.75rem', fontWeight: '600'}}>{item.label}</p>
-                    <p style={{color: 'white', fontWeight: '900', fontSize: '1.75rem', lineHeight: 1}}>{item.value}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* HERO */}
+      <div className="card-still pop" data-buddy="Me Sync, campus buddy. Hover any card. Me tell you things."
+        style={{ background: '#6C4DFF', borderRadius: 36, padding: '30px 38px', color: '#FFF9EE', position: 'relative', overflow: 'hidden', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        <span className="float-b" style={{ position: 'absolute', right: 230, top: -26, width: 90, height: 90, borderRadius: '50%', background: '#FFC83D', border: '2.5px solid ' + INK }} />
+        <span className="spin-slow" style={{ position: 'absolute', right: 90, bottom: -22, width: 70, height: 70, borderRadius: 18, background: '#C6F432', border: '2.5px solid ' + INK }} />
+        <span className="float-a" style={{ position: 'absolute', left: '46%', bottom: 18, width: 26, height: 26, borderRadius: '50%', background: '#FF6B6B', border: '2.5px solid ' + INK }} />
+        <div style={{ position: 'relative' }}>
+          <span style={{ background: '#C6F432', color: INK, border: '2.5px solid ' + INK, padding: '5px 16px', borderRadius: 999, fontWeight: 800, fontSize: '0.75rem', letterSpacing: '0.06em' }}>
+            SMART CAMPUS OS
+          </span>
+          <h1 style={{ color: '#FFF9EE', fontSize: '2.8rem', margin: '16px 0 4px' }}>{GREET}, {FIRST}!</h1>
+          <p style={{ margin: 0, fontWeight: 500, opacity: 0.9 }}>{TODAY}</p>
         </div>
+        <div style={{ position: 'relative', marginRight: 24 }}><Rocket /></div>
+      </div>
 
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '1rem', marginBottom: '2rem', position: 'relative', zIndex: 1,
-        }}>
-          {[
-            { label: 'Overall Attendance', value: '78%', sub: 'Need 75% minimum', color: '#ff8c69', icon: '🔥', delay: '0.1s', bg: 'linear-gradient(135deg, #fff5f0, #ffe8dc)' },
-            { label: 'Pending Assignments', value: `${assignments.length}`, sub: 'Submit on time!', color: '#9b8ec4', icon: '⚡', delay: '0.2s', bg: 'linear-gradient(135deg, #f5f0ff, #ede5ff)' },
-            { label: 'Subjects', value: '6', sub: 'This semester', color: '#ff8c69', icon: '🚀', delay: '0.3s', bg: 'linear-gradient(135deg, #fff5f0, #ffe8dc)' },
-            { label: 'Study Streak', value: '5 days', sub: 'You are on fire! 🔥', color: '#9b8ec4', icon: '💫', delay: '0.4s', bg: 'linear-gradient(135deg, #f5f0ff, #ede5ff)' },
-          ].map((card, i) => (
-            <div key={i} className="stat-card" style={{
-              background: card.bg,
-              borderRadius: '22px', padding: '1.5rem',
-              border: '1px solid rgba(255,255,255,0.8)',
-              boxShadow: '0 4px 20px rgba(176,196,222,0.3)',
-              cursor: 'pointer', position: 'relative', overflow: 'hidden',
-              animation: `slide-up 0.5s ease ${card.delay} both`,
-            }}>
-              <div style={{
-                position: 'absolute', top: '-20px', right: '-20px',
-                width: '80px', height: '80px', borderRadius: '50%',
-                background: `${card.color}15`,
-              }} />
-              <div style={{
-                position: 'absolute', bottom: '-10px', left: '-10px',
-                width: '50px', height: '50px', borderRadius: '50%',
-                background: `${card.color}10`,
-              }} />
-              <div style={{fontSize: '2.25rem', marginBottom: '0.75rem'}}>{card.icon}</div>
-              <p style={{
-                fontSize: '0.7rem', color: '#8898aa', marginBottom: '0.4rem',
-                fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.08em'
-              }}>
-                {card.label}
-              </p>
-              <p style={{
-                fontSize: '1.875rem', fontWeight: '900', color: card.color, lineHeight: 1,
-              }}>
-                {card.value}
-              </p>
-              <p style={{fontSize: '0.7rem', color: '#8898aa', marginTop: '0.4rem'}}>{card.sub}</p>
-              <div style={{
-                position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px',
-                background: `linear-gradient(90deg, ${card.color}, ${card.color}50, transparent)`,
-                borderRadius: '0 0 22px 22px',
-              }} />
+      {/* OVERVIEW */}
+      <h2 style={title}>Overview</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 18 }}>
+        {OVERVIEW.map((o, i) => (
+          <div key={o.label} className="card pop" data-buddy={o.tip}
+            style={{ animationDelay: i * 90 + 'ms', background: o.bg, borderRadius: 28, padding: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'relative', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', right: -26, bottom: -26, width: 96, height: 96, borderRadius: '50%', background: 'rgba(255,255,255,0.5)' }} />
+            <div style={{ position: 'relative' }}>
+              <span className="wiggle" style={{ width: 42, height: 42, borderRadius: 14, background: INK, color: '#FFF9EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <o.icon width={22} height={22} />
+              </span>
+              <p style={{ margin: '12px 0 2px', fontSize: '0.8rem', fontWeight: 600, color: 'rgba(27,19,64,0.7)' }}>{o.label}</p>
+              <p style={{ margin: 0, fontSize: '2rem', fontWeight: 700, fontFamily: 'Fredoka, sans-serif' }}><Count to={o.value} suffix={o.suffix} /></p>
+            </div>
+            <div style={{ position: 'relative' }}><Ring percent={o.percent} color={o.color}>{o.percent}%</Ring></div>
+          </div>
+        ))}
+      </div>
+
+      {/* WEEK + STREAK */}
+      <h2 style={title}>This Week</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+        <div className="card pop" data-buddy="Taller bar = more class hours that day. Friday is your busiest." style={{ background: '#FFE08A', borderRadius: 28, padding: 22, display: 'flex', gap: 14, alignItems: 'flex-end' }}>
+          {WEEK.map(([d, v], i) => (
+            <div key={d} style={{ flex: 1, textAlign: 'center' }}>
+              <div style={{ height: 150, background: 'rgba(255,255,255,0.7)', border: '2px solid ' + INK, borderRadius: 16, display: 'flex', alignItems: 'flex-end', overflow: 'hidden' }}>
+                <div style={{ width: '100%', height: on ? v + '%' : '0%', background: WEEK_COLORS[i], borderTop: '2px solid ' + INK, borderRadius: '10px 10px 0 0', transition: 'height 1s cubic-bezier(0.2, 0.8, 0.2, 1) ' + i * 100 + 'ms' }} />
+              </div>
+              <p style={{ margin: '8px 0 0', fontWeight: 700, fontSize: '0.8rem' }}>{d}</p>
             </div>
           ))}
         </div>
 
-        <div style={{display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '1.5rem', marginBottom: '1.5rem', position: 'relative', zIndex: 1}}>
-          <TodayTimetable classes={classes} loading={timetableLoading} />
-          <AttendanceCard />
+        <div className="card pop" data-buddy="4 days in a row! Come back tomorrow, keep the streak alive." style={{ animationDelay: '120ms', background: '#D4CCFF', borderRadius: 28, padding: 22 }}>
+          <h3 style={{ margin: 0 }}>Study Streak</h3>
+          <p style={{ margin: '4px 0 18px', fontWeight: 600, color: 'rgba(27,19,64,0.7)' }}>4 days in a row. Nice!</p>
+          <div style={{ display: 'flex', gap: 12 }}>
+            {STREAK.map(([d, done], i) => (
+              <div key={i} style={{ textAlign: 'center' }}>
+                <div className={done ? 'wiggle' : ''} style={{ width: 46, height: 46, borderRadius: '50%', border: '2.5px solid ' + INK, background: done ? '#C6F432' : '#FFF9EE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>
+                  {done ? 'OK' : ''}
+                </div>
+                <p style={{ margin: '6px 0 0', fontWeight: 700, fontSize: '0.8rem' }}>{d}</p>
+              </div>
+            ))}
+          </div>
         </div>
+      </div>
 
-        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', position: 'relative', zIndex: 1}}>
-          <AssignmentsList assignments={assignments} />
-          <RecentAnnouncements announcements={announcements} loading={loading} />
-        </div>
+      {/* EXAMS */}
+      <h2 style={title}>Upcoming Exams</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 18 }}>
+        {EXAMS.map((e, i) => (
+          <div key={e.sub} className="card pop"
+            data-buddy={e.sub + ' exam in ' + e.days + ' days. Prep ' + e.prep + '%. ' + (e.prep < 50 ? 'Start now, small steps.' : 'Good pace. Keep it up.')}
+            style={{ animationDelay: i * 90 + 'ms', background: e.bg, borderRadius: 28, padding: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ width: 70, height: 70, borderRadius: 20, background: e.color, border: '2.5px solid ' + INK, color: '#FFF9EE', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: 'rotate(-6deg)', boxShadow: '3px 3px 0 ' + INK, flexShrink: 0 }}>
+                <b style={{ fontSize: '1.7rem', fontFamily: 'Fredoka, sans-serif', lineHeight: 1 }}>{e.days}</b>
+                <span style={{ fontSize: '0.6rem', fontWeight: 800, letterSpacing: '0.1em' }}>DAYS</span>
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{e.sub}</h3>
+                <p style={{ margin: '2px 0 0', fontSize: '0.8rem', fontWeight: 600, color: 'rgba(27,19,64,0.7)' }}>{e.date}</p>
+              </div>
+            </div>
+            <p style={{ margin: '16px 0 6px', fontSize: '0.75rem', fontWeight: 700 }}>PREP {e.prep}%</p>
+            <div style={{ height: 14, borderRadius: 999, border: '2px solid ' + INK, background: 'rgba(255,255,255,0.7)', overflow: 'hidden' }}>
+              <div className="stripes" style={{ height: '100%', width: on ? e.prep + '%' : '0%', background: e.color, transition: 'width 1.1s cubic-bezier(0.2, 0.8, 0.2, 1)' }} />
+            </div>
+          </div>
+        ))}
+      </div>
 
-        <div style={{position: 'relative', zIndex: 1}}>
-          <UpcomingEvents />
-        </div>
+      {/* EVENTS */}
+      <h2 style={title}>Upcoming Events</h2>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18 }}>
+        {EVENTS.map((ev, i) => (
+          <div key={ev.title} className="card pop" data-buddy={ev.tip}
+            style={{ animationDelay: i * 90 + 'ms', background: ev.bg, borderRadius: 28, padding: 20 }}>
+            <span className="wiggle" style={{ width: 54, height: 54, borderRadius: 18, background: ev.color, border: '2.5px solid ' + INK, color: '#FFF9EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ev.icon width={28} height={28} />
+            </span>
+            <h3 style={{ margin: '14px 0 4px' }}>{ev.title}</h3>
+            <p style={{ margin: '0 0 14px', fontSize: '0.85rem', fontWeight: 500, color: 'rgba(27,19,64,0.7)' }}>{ev.when}</p>
+            <button
+              onClick={() => setGoing((g) => ({ ...g, [ev.title]: !g[ev.title] }))}
+              style={{ padding: '10px 28px', borderRadius: 999, border: '2.5px solid ' + INK, background: going[ev.title] ? '#C6F432' : '#111', color: going[ev.title] ? INK : 'white', fontWeight: 700, cursor: 'pointer' }}
+            >
+              {going[ev.title] ? 'Going!' : 'RSVP'}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* QUICK LINKS */}
+      <h2 style={title}>Quick Links</h2>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', paddingBottom: 40 }}>
+        {[
+          ['Mark Face Attendance', '/student/face-attendance', '#C6F432', INK, 'Camera on, face in frame, done.'],
+          ['My Digital ID', '/student/id', '#FFC83D', INK, 'Show this at the gate.'],
+          ['Online Lectures', '/student/online-lectures', '#111', 'white', 'See your live classes.'],
+        ].map(([label, to, bg, fg, tip]) => (
+          <Link key={to} to={to} data-buddy={tip} className="card"
+            style={{ padding: '12px 28px', borderRadius: 999, background: bg, color: fg, fontWeight: 700, textDecoration: 'none' }}>
+            {label}
+          </Link>
+        ))}
       </div>
     </DashboardLayout>
-  )
-}
-
-function SoftCard({ children, color = '#ff8c69', style = {} }) {
-  return (
-    <div style={{
-      background: 'rgba(255,255,255,0.75)',
-      backdropFilter: 'blur(20px)',
-      borderRadius: '24px', padding: '1.5rem',
-      border: '1px solid rgba(255,255,255,0.9)',
-      boxShadow: '0 4px 24px rgba(176,196,222,0.25), inset 0 1px 0 rgba(255,255,255,0.9)',
-      position: 'relative', overflow: 'hidden',
-      ...style
-    }}>
-      <div style={{
-        position: 'absolute', top: 0, left: 0, right: 0, height: '3px',
-        background: `linear-gradient(90deg, ${color}, ${color}80, transparent)`,
-        borderRadius: '24px 24px 0 0',
-      }} />
-      {children}
-    </div>
-  )
-}
-
-function WaveLoader() {
-  return (
-    <div style={{display: 'flex', gap: '5px', alignItems: 'center', justifyContent: 'center', padding: '2rem'}}>
-      {[0,1,2,3,4].map(i => (
-        <div key={i} style={{
-          width: '6px', height: '28px', borderRadius: '999px',
-          background: 'linear-gradient(180deg, #ff8c69, #9b8ec4)',
-          animation: `wave 1s ease-in-out ${i * 0.12}s infinite`,
-          boxShadow: '0 2px 8px rgba(255,140,105,0.3)',
-        }} />
-      ))}
-    </div>
-  )
-}
-
-function TodayTimetable({ classes, loading }) {
-  const subjectColors = ['#ff8c69', '#9b8ec4', '#ffb347', '#7ec8c8', '#ff8c69', '#9b8ec4']
-
-  return (
-    <SoftCard color="#ff8c69">
-      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-        <h2 style={{fontSize: '1.1rem', fontWeight: '800', color: '#1a1a2e', display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-          <span style={{fontSize: '1.25rem'}}>📅</span> Today's Classes
-        </h2>
-        <span style={{
-          fontSize: '0.8rem', fontWeight: '800', color: 'white',
-          background: 'linear-gradient(135deg, #ff8c69, #ffb347)',
-          padding: '0.3rem 0.875rem', borderRadius: '999px',
-          boxShadow: '0 4px 12px rgba(255,140,105,0.4)',
-        }}>
-          {classes.length} classes
-        </span>
-      </div>
-
-      {loading ? <WaveLoader /> : classes.length === 0 ? (
-        <div style={{textAlign: 'center', padding: '2rem'}}>
-          <div style={{fontSize: '3rem', marginBottom: '0.5rem', animation: 'float-bubble 3s ease-in-out infinite'}}>🎉</div>
-          <p style={{color: '#4a5568', fontWeight: '600'}}>No classes today!</p>
-          <p style={{color: '#8898aa', fontSize: '0.8rem', marginTop: '0.25rem'}}>Enjoy your day! ☀️</p>
-        </div>
-      ) : (
-        <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
-          {classes.map((c, i) => (
-            <div key={c.id} className="class-row" style={{
-              display: 'flex', gap: '1rem', alignItems: 'center',
-              padding: '0.875rem 1rem', borderRadius: '16px',
-              background: `${subjectColors[i % subjectColors.length]}08`,
-              borderLeft: `4px solid ${subjectColors[i % subjectColors.length]}`,
-              cursor: 'pointer',
-              border: `1px solid ${subjectColors[i % subjectColors.length]}20`,
-              borderLeftWidth: '4px',
-            }}>
-              <div style={{
-                background: `${subjectColors[i % subjectColors.length]}15`,
-                borderRadius: '12px', padding: '0.5rem 0.75rem',
-                minWidth: '72px', textAlign: 'center',
-                border: `1px solid ${subjectColors[i % subjectColors.length]}25`,
-              }}>
-                <p style={{fontSize: '0.75rem', fontWeight: '800', color: subjectColors[i % subjectColors.length]}}>
-                  {c.start_time}
-                </p>
-              </div>
-              <div style={{flex: 1}}>
-                <p style={{fontWeight: '700', fontSize: '0.9rem', color: '#1a1a2e'}}>{c.subject}</p>
-                <p style={{fontSize: '0.75rem', color: '#8898aa', marginTop: '0.1rem'}}>
-                  {c.teacher_name} · {c.room}
-                </p>
-              </div>
-              <div style={{
-                width: '10px', height: '10px', borderRadius: '50%',
-                background: subjectColors[i % subjectColors.length],
-                boxShadow: `0 0 8px ${subjectColors[i % subjectColors.length]}`,
-                animation: 'bounce-dot 2s ease-in-out infinite',
-              }} />
-            </div>
-          ))}
-        </div>
-      )}
-    </SoftCard>
-  )
-}
-
-function AttendanceCard() {
-  const attendance = 78
-  const circumference = 2 * Math.PI * 54
-  const strokeDashoffset = circumference - (attendance / 100) * circumference
-  const [animated, setAnimated] = useState(false)
-
-  useEffect(() => {
-    setTimeout(() => setAnimated(true), 600)
-  }, [])
-
-  return (
-    <SoftCard color="#9b8ec4">
-      <h2 style={{fontSize: '1.1rem', fontWeight: '800', color: '#1a1a2e', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem'}}>
-        <span style={{fontSize: '1.25rem'}}>📊</span> Attendance
-      </h2>
-
-      <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '1.5rem', position: 'relative'}}>
-        <div style={{
-          position: 'absolute', top: '50%', left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '110px', height: '110px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(155,142,196,0.15), transparent)',
-          animation: 'float-bubble 4s ease-in-out infinite',
-        }} />
-        <svg width="140" height="140" style={{
-          transform: 'rotate(-90deg)',
-          filter: 'drop-shadow(0 4px 12px rgba(255,140,105,0.3))',
-        }}>
-          <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(176,196,222,0.3)" strokeWidth="12" />
-          <circle cx="70" cy="70" r="54" fill="none"
-            stroke="url(#peach-lavender)" strokeWidth="12" strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={animated ? strokeDashoffset : circumference}
-            style={{transition: 'stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1)'}}
-          />
-          <defs>
-            <linearGradient id="peach-lavender" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#ff8c69" />
-              <stop offset="50%" stopColor="#ffb347" />
-              <stop offset="100%" stopColor="#9b8ec4" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <div style={{marginTop: '-90px', textAlign: 'center', zIndex: 1}}>
-          <p style={{
-            fontSize: '2rem', fontWeight: '900', color: '#ff8c69',
-          }}>{attendance}%</p>
-          <p style={{fontSize: '0.7rem', color: '#8898aa'}}>Overall</p>
-        </div>
-      </div>
-
-      <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
-        {[
-          { subject: 'Data Structures', percent: 85, color: '#ff8c69' },
-          { subject: 'Web Technology', percent: 72, color: '#9b8ec4' },
-          { subject: 'Database Mgmt', percent: 90, color: '#ffb347' },
-          { subject: 'Software Engg', percent: 65, color: '#ff8c69' },
-        ].map((s, i) => (
-          <div key={i}>
-            <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem'}}>
-              <p style={{fontSize: '0.75rem', color: '#4a5568', fontWeight: '600'}}>{s.subject}</p>
-              <p style={{fontSize: '0.75rem', fontWeight: '800', color: s.color}}>{s.percent}%</p>
-            </div>
-            <div style={{background: 'rgba(176,196,222,0.2)', borderRadius: '999px', height: '7px', overflow: 'hidden'}}>
-              <div style={{
-                width: animated ? `${s.percent}%` : '0%',
-                height: '100%',
-                background: `linear-gradient(90deg, ${s.color}, ${s.color}80)`,
-                borderRadius: '999px',
-                boxShadow: `0 2px 8px ${s.color}50`,
-                transition: `width 1.5s cubic-bezier(0.4, 0, 0.2, 1) ${i * 0.15}s`,
-              }} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </SoftCard>
-  )
-}
-
-function AssignmentsList({ assignments }) {
-  const getDaysLeft = (deadline) => {
-    const diff = new Date(deadline) - new Date()
-    return Math.ceil(diff / (1000 * 60 * 60 * 24))
-  }
-
-  return (
-    <SoftCard color="#9b8ec4">
-      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem'}}>
-        <h2 style={{fontSize: '1.1rem', fontWeight: '800', color: '#1a1a2e', display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-          <span style={{fontSize: '1.25rem'}}>📋</span> Assignments
-        </h2>
-        <span style={{
-          fontSize: '0.8rem', fontWeight: '800', color: 'white',
-          background: 'linear-gradient(135deg, #9b8ec4, #b8a8d4)',
-          padding: '0.3rem 0.875rem', borderRadius: '999px',
-          boxShadow: '0 4px 12px rgba(155,142,196,0.4)',
-        }}>
-          {assignments.length} due
-        </span>
-      </div>
-
-      {assignments.length === 0 ? (
-        <div style={{textAlign: 'center', padding: '2rem'}}>
-          <div style={{fontSize: '3rem', marginBottom: '0.5rem'}}>✅</div>
-          <p style={{color: '#4a5568', fontWeight: '600'}}>All caught up!</p>
-        </div>
-      ) : (
-        <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
-          {assignments.map((a) => {
-            const daysLeft = getDaysLeft(a.deadline)
-            const urgentColor = daysLeft <= 2 ? '#ff8c69' : daysLeft <= 5 ? '#ffb347' : '#9b8ec4'
-            return (
-              <div key={a.id} className="assign-card" style={{
-                padding: '1rem', borderRadius: '16px',
-                background: `${urgentColor}08`,
-                borderLeft: `4px solid ${urgentColor}`,
-                border: `1px solid ${urgentColor}20`,
-                borderLeftWidth: '4px',
-                cursor: 'pointer',
-              }}>
-                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-                  <div style={{flex: 1}}>
-                    <p style={{fontWeight: '700', fontSize: '0.875rem', color: '#1a1a2e'}}>{a.title}</p>
-                    <p style={{fontSize: '0.75rem', color: '#8898aa', marginTop: '0.2rem'}}>{a.subject} · {a.teacher_name}</p>
-                  </div>
-                  <span style={{
-                    fontSize: '0.7rem', fontWeight: '800', color: urgentColor,
-                    background: `${urgentColor}15`, padding: '0.25rem 0.625rem',
-                    borderRadius: '999px', whiteSpace: 'nowrap', marginLeft: '0.5rem',
-                    border: `1px solid ${urgentColor}30`,
-                  }}>
-                    {daysLeft <= 0 ? '🚨 Overdue!' : daysLeft === 1 ? '⚡ Tomorrow!' : `${daysLeft}d left`}
-                  </span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </SoftCard>
-  )
-}
-
-function RecentAnnouncements({ announcements, loading }) {
-  const tagStyles = {
-    Exam: { color: '#ff8c69', emoji: '📝' },
-    Holiday: { color: '#9b8ec4', emoji: '🎉' },
-    Assignment: { color: '#ffb347', emoji: '📋' },
-    Event: { color: '#7ec8c8', emoji: '🎪' },
-    General: { color: '#8898aa', emoji: '📢' },
-  }
-
-  return (
-    <SoftCard color="#ff8c69">
-      <h2 style={{fontSize: '1.1rem', fontWeight: '800', color: '#1a1a2e', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem'}}>
-        <span style={{fontSize: '1.25rem'}}>📢</span> Announcements
-      </h2>
-
-      {loading ? <WaveLoader /> : (
-        <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
-          {announcements.map((a) => {
-            const style = tagStyles[a.tag] || tagStyles.General
-            return (
-              <div key={a.id} className="announce-card" style={{
-                padding: '1rem', borderRadius: '16px',
-                background: `${style.color}08`,
-                border: `1px solid ${style.color}20`,
-                borderLeft: `4px solid ${style.color}`,
-                borderLeftWidth: '4px',
-                cursor: 'pointer',
-                boxShadow: '0 2px 10px rgba(176,196,222,0.1)',
-              }}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem'}}>
-                  <span style={{fontSize: '1rem'}}>{style.emoji}</span>
-                  <p style={{fontWeight: '700', fontSize: '0.875rem', color: '#1a1a2e'}}>{a.title}</p>
-                </div>
-                <p style={{fontSize: '0.75rem', color: '#8898aa', paddingLeft: '1.5rem'}}>{a.content}</p>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </SoftCard>
   )
 }

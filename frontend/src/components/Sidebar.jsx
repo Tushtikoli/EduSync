@@ -1,206 +1,99 @@
-import { useNavigate, useLocation } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 
-const menuItems = {
+const COLORS = ['#FFC83D', '#27D3C3', '#FF9E9E', '#D4CCFF', '#C6F432']
+
+const LINKS = {
   student: [
-    { label: 'Dashboard', path: '/student/dashboard', icon: '⊞', color: '#ff8c69' },
-    { label: 'Attendance', path: '/student/attendance', icon: '◉', color: '#9b8ec4' },
-    { label: 'Timetable', path: '/student/timetable', icon: '▦', color: '#ff8c69' },
-    { label: 'Assignments', path: '/student/assignments', icon: '✎', color: '#9b8ec4' },
-    { label: 'Study Material', path: '/student/materials', icon: '◈', color: '#ff8c69' },
-    { label: 'AI Tutor', path: '/student/ai-tutor', icon: '◆', color: '#9b8ec4' },
-    { label: 'Community', path: '/student/community', icon: '◎', color: '#ff8c69' },
-    { label: 'Messages', path: '/student/messages', icon: '◷', color: '#9b8ec4' },
+    ['DB', 'Dashboard', '/student/dashboard', 'Home base. Numbers for today live here.'],
+    ['AT', 'Attendance', '/student/attendance', 'Attendance by subject. Most colleges want 75% to sit exams.'],
+    ['FA', 'Face Attendance', '/student/face-attendance', 'Scan face, get marked present. Allow camera. Enroll face once first.'],
+    ['ID', 'Digital ID', '/student/id', 'Your ID card. Tap it to flip. QR works at gate and library.'],
+    ['OL', 'Online Lectures', '/student/online-lectures', 'Live classes on Zoom, Meet, Teams. Tap Join at class time.'],
+    ['TT', 'Timetable', '/student/timetable', 'Your week of classes. Check before you leave home.'],
+    ['AS', 'Assignments', '/student/assignments', 'Homework list. Do the near deadline first.'],
+    ['SM', 'Study Material', '/student/materials', 'Notes and slides from teachers.'],
+    ['AI', 'AI Tutor', '/student/ai-tutor', 'Stuck? Ask AI Tutor to explain it simple.'],
+    ['CM', 'Community', '/student/community', 'Posts, snaps and campus events.'],
+    ['MS', 'Messages', '/student/messages', 'Chat with friends. Bad words get a red flag.'],
   ],
   teacher: [
-    { label: 'Dashboard', path: '/teacher/dashboard', icon: '⊞', color: '#ff8c69' },
-    { label: 'Attendance', path: '/teacher/attendance', icon: '◉', color: '#9b8ec4' },
-    { label: 'Timetable', path: '/teacher/timetable', icon: '▦', color: '#ff8c69' },
-    { label: 'Assignments', path: '/teacher/assignments', icon: '✎', color: '#9b8ec4' },
-    { label: 'Study Material', path: '/teacher/materials', icon: '◈', color: '#ff8c69' },
-    { label: 'AI Assistant', path: '/teacher/ai-assistant', icon: '◆', color: '#9b8ec4' },
-    { label: 'Community', path: '/teacher/community', icon: '◎', color: '#ff8c69' },
+    ['DB', 'Dashboard', '/teacher/dashboard', 'Your day at a glance.'],
+    ['AT', 'Attendance', '/teacher/attendance', 'Mark and check class attendance.'],
+    ['OL', 'Online Lectures', '/teacher/online-lectures', 'Schedule a class. Paste Zoom or Meet link. Students see it.'],
+    ['TT', 'Timetable', '/teacher/timetable', 'Your teaching schedule.'],
+    ['AS', 'Assignments', '/teacher/assignments', 'Give and check homework.'],
+    ['SM', 'Study Material', '/teacher/materials', 'Upload notes for students.'],
+    ['AI', 'AI Assistant', '/teacher/ai-assistant', 'Let AI help with lesson plans.'],
+    ['CM', 'Community', '/teacher/community', 'Campus posts and events.'],
   ],
   admin: [
-    { label: 'Dashboard', path: '/admin/dashboard', icon: '⊞', color: '#ff8c69' },
-    { label: 'Students', path: '/admin/students', icon: '◉', color: '#9b8ec4' },
-    { label: 'Teachers', path: '/admin/teachers', icon: '▦', color: '#ff8c69' },
-    { label: 'Departments', path: '/admin/departments', icon: '✎', color: '#9b8ec4' },
-    { label: 'Timetable', path: '/admin/timetable', icon: '◈', color: '#ff8c69' },
-    { label: 'Fees', path: '/admin/fees', icon: '◆', color: '#9b8ec4' },
-    { label: 'Reports', path: '/admin/reports', icon: '◎', color: '#ff8c69' },
+    ['DB', 'Dashboard', '/admin/dashboard', 'Whole campus at a glance.'],
+    ['ST', 'Students', '/admin/students', 'Student records.'],
+    ['TC', 'Teachers', '/admin/teachers', 'Teacher records.'],
+    ['DP', 'Departments', '/admin/departments', 'Departments and heads.'],
+    ['TT', 'Timetable', '/admin/timetable', 'Campus timetable.'],
+    ['FE', 'Fees', '/admin/fees', 'Fee status and dues.'],
+    ['RP', 'Reports', '/admin/reports', 'Reports for the office.'],
   ],
 }
 
-export default function Sidebar({ role }) {
+export default function Sidebar({ role = 'student' }) {
   const navigate = useNavigate()
-  const location = useLocation()
-  const items = menuItems[role] || menuItems.student
-  const name = localStorage.getItem('full_name') || 'User'
-  const initial = name.charAt(0).toUpperCase()
+  const items = LINKS[role] || LINKS.student
 
-  const handleLogout = () => {
+  const logout = () => {
+    const keep = {}
+    ;['faceId', 'edusync_id_photo', 'edusync_lectures'].forEach((k) => {
+      const v = localStorage.getItem(k)
+      if (v) keep[k] = v
+    })
     localStorage.clear()
+    Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v))
     navigate('/login')
   }
 
   return (
-    <div style={{
-      width: '240px', minHeight: '100vh',
-      background: 'linear-gradient(180deg, #c5daf0 0%, #b8d4f0 100%)',
-      display: 'flex', flexDirection: 'column', padding: '1.5rem 0',
-      position: 'fixed', left: 0, top: 0, bottom: 0,
-      borderRight: '1px solid rgba(176,196,222,0.6)',
-      boxShadow: '4px 0 20px rgba(176,196,222,0.3)',
+    <aside style={{
+      position: 'fixed', top: 0, left: 0, bottom: 0, width: 240,
+      background: 'white', boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
+      borderRight: '2.5px solid #1B1340', zIndex: 50,
     }}>
-      <style>{`
-        @keyframes logo-float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-4px); }
-        }
-        @keyframes sidebar-in {
-          from { opacity: 0; transform: translateX(-15px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes peach-pulse {
-          0%, 100% { box-shadow: 0 4px 15px rgba(255,140,105,0.3); }
-          50% { box-shadow: 0 4px 25px rgba(255,140,105,0.6); }
-        }
-      `}</style>
-
-      <div style={{padding: '0 1.25rem', marginBottom: '2rem'}}>
-        <div style={{
-          background: 'linear-gradient(135deg, #ff8c69, #ffb347)',
-          borderRadius: '18px', padding: '0.875rem 1.125rem',
-          marginBottom: '0.5rem',
-          animation: 'logo-float 3s ease-in-out infinite, peach-pulse 3s ease-in-out infinite',
-          cursor: 'pointer',
-          boxShadow: '0 4px 15px rgba(255,140,105,0.4)',
-        }}>
-          <h1 style={{
-            color: 'white', fontSize: '1.25rem',
-            fontWeight: '900', letterSpacing: '-0.02em',
-            textShadow: '0 2px 8px rgba(0,0,0,0.2)',
-          }}>
-            EduSync ✦
-          </h1>
-        </div>
-        <p style={{color: '#8898aa', fontSize: '0.7rem', paddingLeft: '0.25rem', letterSpacing: '0.08em'}}>
-          SMART CAMPUS OS
-        </p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '1.25rem 1.25rem 0.75rem' }}>
+        <div className="float-a" style={{
+          width: 42, height: 42, borderRadius: 14, background: '#6C4DFF', color: '#FFF9EE',
+          fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          border: '2.5px solid #1B1340', boxShadow: '3px 3px 0 #1B1340',
+        }}>ES</div>
+        <b style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.4rem', color: '#1B1340' }}>EduSync</b>
       </div>
 
-      <nav style={{flex: 1, padding: '0 0.75rem'}}>
-        {items.map((item, i) => {
-          const isActive = location.pathname === item.path
-          return (
-            <button
-              key={item.path}
-              onClick={() => navigate(item.path)}
-              style={{
-                width: '100%', display: 'flex', alignItems: 'center',
-                gap: '0.75rem', padding: '0.75rem 0.875rem',
-                borderRadius: '14px', border: 'none',
-                cursor: 'pointer', marginBottom: '0.3rem',
-                background: isActive
-                  ? 'rgba(255,255,255,0.8)'
-                  : 'transparent',
-                color: isActive ? item.color : '#4a5568',
-                fontSize: '0.875rem', fontWeight: isActive ? '700' : '500',
-                textAlign: 'left', transition: 'all 0.25s ease',
-                boxShadow: isActive ? '0 4px 12px rgba(255,140,105,0.2)' : 'none',
-                animation: `sidebar-in 0.4s ease ${i * 0.05}s both`,
-              }}
-              onMouseEnter={e => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'rgba(255,255,255,0.5)'
-                  e.currentTarget.style.transform = 'translateX(4px)'
-                  e.currentTarget.style.color = item.color
-                }
-              }}
-              onMouseLeave={e => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'transparent'
-                  e.currentTarget.style.transform = 'translateX(0)'
-                  e.currentTarget.style.color = '#4a5568'
-                }
-              }}
-            >
-              <span style={{
-                fontSize: '1rem', color: isActive ? item.color : '#8898aa',
-              }}>
-                {item.icon}
-              </span>
-              {item.label}
-              {isActive && (
-                <div style={{
-                  marginLeft: 'auto', width: '6px', height: '6px',
-                  borderRadius: '50%', background: item.color,
-                  boxShadow: `0 0 8px ${item.color}`,
-                }} />
-              )}
-            </button>
-          )
-        })}
+      <nav style={{ flex: 1, overflowY: 'auto', padding: '0.5rem 0.9rem', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {items.map(([tag, label, path, tip], i) => (
+          <NavLink
+            key={path}
+            to={path}
+            data-buddy={tip}
+            className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
+            style={{ '--chip': COLORS[i % COLORS.length] }}
+          >
+            <span className="chip">{tag}</span>
+            {label}
+          </NavLink>
+        ))}
       </nav>
 
-      <div style={{
-        padding: '1rem 1.25rem',
-        borderTop: '1px solid rgba(176,196,222,0.4)',
-        marginTop: 'auto',
-      }}>
-        <div style={{
-          display: 'flex', alignItems: 'center',
-          gap: '0.75rem', marginBottom: '0.875rem',
-          padding: '0.75rem', borderRadius: '14px',
-          background: 'rgba(255,255,255,0.6)',
-          border: '1px solid rgba(255,255,255,0.8)',
-        }}>
-          <div style={{
-            width: '38px', height: '38px', borderRadius: '50%',
-            background: 'linear-gradient(135deg, #ff8c69, #9b8ec4)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'white', fontSize: '0.9rem', fontWeight: '900',
-            boxShadow: '0 4px 10px rgba(255,140,105,0.4)',
-            flexShrink: 0,
-          }}>
-            {initial}
-          </div>
-          <div style={{overflow: 'hidden'}}>
-            <p style={{
-              color: '#1a1a2e', fontSize: '0.875rem', fontWeight: '700',
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-            }}>
-              {name}
-            </p>
-            <p style={{color: '#8898aa', fontSize: '0.7rem', textTransform: 'capitalize'}}>
-              {role}
-            </p>
-          </div>
-        </div>
+      <div style={{ padding: '0.9rem' }}>
         <button
-          onClick={handleLogout}
+          onClick={logout}
+          data-buddy="Leave so soon? Your face ID and photo stay saved."
           style={{
-            width: '100%', padding: '0.625rem',
-            background: 'rgba(255,140,105,0.1)',
-            border: '1px solid rgba(255,140,105,0.3)',
-            borderRadius: '10px', color: '#ff8c69',
-            fontSize: '0.875rem', cursor: 'pointer',
-            transition: 'all 0.2s', fontWeight: '600',
-          }}
-          onMouseEnter={e => {
-            e.currentTarget.style.background = 'rgba(255,140,105,0.2)'
-            e.currentTarget.style.boxShadow = '0 4px 15px rgba(255,140,105,0.3)'
-            e.currentTarget.style.transform = 'scale(1.02)'
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.background = 'rgba(255,140,105,0.1)'
-            e.currentTarget.style.boxShadow = 'none'
-            e.currentTarget.style.transform = 'scale(1)'
+            width: '100%', padding: 12, borderRadius: 999, background: '#111', color: 'white',
+            border: '2.5px solid #1B1340', fontWeight: 700, cursor: 'pointer',
           }}
         >
-          Sign out
+          Log out
         </button>
       </div>
-    </div>
+    </aside>
   )
 }

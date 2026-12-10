@@ -43,3 +43,9 @@ logs/
 
 # OS
 desktop.ini
+*.bak
+*.bak2
+*.bak3
+*.bak4
+*_dump*.txt
+*dump.txt
