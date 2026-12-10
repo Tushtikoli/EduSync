@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from app.core.database import Base, engine, test_connection
@@ -12,6 +14,10 @@ from app.routes import events
 from app.routes import teacher
 from app.routes import results
 from app.routes import teacher_ai
+from app.routes import community
+from app.routes import updates
+import app.models.campus_update
+from app.models import community as community_models
 import app.models.result
 
 load_dotenv()
@@ -47,6 +53,11 @@ app.include_router(events.router)
 app.include_router(teacher.router)
 app.include_router(results.router)
 app.include_router(teacher_ai.router)
+app.include_router(community.router)
+app.include_router(updates.router)
+UPLOADS = Path(__file__).resolve().parents[1] / 'uploads'
+UPLOADS.mkdir(exist_ok=True)
+app.mount('/uploads', StaticFiles(directory=str(UPLOADS)), name='uploads')
 
 @app.get("/")
 def root():

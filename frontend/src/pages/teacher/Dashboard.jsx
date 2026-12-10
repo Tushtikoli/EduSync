@@ -1,6 +1,8 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
+import UpcomingEvents from '../../components/UpcomingEvents'
+import CampusUpdates from '../../components/CampusUpdates'
 
 // Sunny Arcade tokens. If your design-system.css has exact values, swap them here.
 const C = {
@@ -147,6 +149,14 @@ export default function TeacherDashboard() {
             </div>
           </section>
         </div>
+
+        {/* Updates */}
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 0.9rem' }}>Campus updates</h2>
+        <CampusUpdates />
+
+        {/* Events */}
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 0.9rem' }}>Upcoming events</h2>
+        <div style={{ marginBottom: '1.75rem' }}><UpcomingEvents teacher /></div>
 
         {/* Quick links */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem' }}>

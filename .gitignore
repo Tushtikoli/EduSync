@@ -49,3 +49,5 @@ desktop.ini
 *.bak4
 *_dump*.txt
 *dump.txt
+
+backend/uploads/

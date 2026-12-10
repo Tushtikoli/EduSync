@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import { Icon } from '../../components/Icons'
 import ResultCard from '../../components/ResultCard'
+import UpcomingEvents from '../../components/UpcomingEvents'
+import CampusUpdates from '../../components/CampusUpdates'
 
 const INK = '#1B1340'
 const NAME = localStorage.getItem('full_name') || 'Student'
@@ -138,7 +140,7 @@ export default function Dashboard() {
       </div>
 
       {/* MY RESULT */}
-      <div style={{ marginTop: 30 }}><ResultCard /></div>
+      <div style={{ marginTop: 30 }}><ResultCard limit={1} /></div>
 
       {/* WEEK + STREAK */}
       <h2 style={title}>This Week</h2>
@@ -195,26 +197,13 @@ export default function Dashboard() {
         ))}
       </div>
 
+      {/* UPDATES */}
+      <h2 style={title}>Campus Updates</h2>
+      <CampusUpdates />
+
       {/* EVENTS */}
       <h2 style={title}>Upcoming Events</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18 }}>
-        {EVENTS.map((ev, i) => (
-          <div key={ev.title} className="card pop" data-buddy={ev.tip}
-            style={{ animationDelay: i * 90 + 'ms', background: ev.bg, borderRadius: 28, padding: 20 }}>
-            <span className="wiggle" style={{ width: 54, height: 54, borderRadius: 18, background: ev.color, border: '2.5px solid ' + INK, color: '#FFF9EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ev.icon width={28} height={28} />
-            </span>
-            <h3 style={{ margin: '14px 0 4px' }}>{ev.title}</h3>
-            <p style={{ margin: '0 0 14px', fontSize: '0.85rem', fontWeight: 500, color: 'rgba(27,19,64,0.7)' }}>{ev.when}</p>
-            <button
-              onClick={() => setGoing((g) => ({ ...g, [ev.title]: !g[ev.title] }))}
-              style={{ padding: '10px 28px', borderRadius: 999, border: '2.5px solid ' + INK, background: going[ev.title] ? '#C6F432' : '#111', color: going[ev.title] ? INK : 'white', fontWeight: 700, cursor: 'pointer' }}
-            >
-              {going[ev.title] ? 'Going!' : 'RSVP'}
-            </button>
-          </div>
-        ))}
-      </div>
+      <UpcomingEvents />
 
       {/* QUICK LINKS */}
       <h2 style={title}>Quick Links</h2>
