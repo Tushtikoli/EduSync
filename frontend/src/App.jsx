@@ -17,6 +17,7 @@ import StudentEvents from './pages/student/Events'
 import TeacherDashboard from './pages/teacher/Dashboard'
 import TeacherAttendance from './pages/teacher/Attendance'
 import TeacherResult from './pages/teacher/Result'
+import TeacherAiAssistant from './pages/teacher/AiAssistant'
 import TeacherEvents from './pages/teacher/Events'
 import TeacherTimetable from './pages/teacher/Timetable'
 import TeacherAssignments from './pages/teacher/Assignments'
@@ -60,7 +61,7 @@ export default function App() {
         <Route path="/teacher/timetable" element={<TeacherTimetable />} />
         <Route path="/teacher/assignments" element={<TeacherAssignments />} />
         <Route path="/teacher/materials" element={soon('teacher', 'Study Material', 'SM')} />
-        <Route path="/teacher/ai-assistant" element={soon('teacher', 'AI Assistant', 'AI')} />
+        <Route path="/teacher/ai-assistant" element={<TeacherAiAssistant />} />
         <Route path="/teacher/community" element={soon('teacher', 'Community', 'CM')} />
         <Route path="/teacher/online-lectures" element={<OnlineLectures role="teacher" />} />
         {/* ADMIN */}

@@ -11,6 +11,7 @@ from app.routes import ai_tutor
 from app.routes import events
 from app.routes import teacher
 from app.routes import results
+from app.routes import teacher_ai
 import app.models.result
 
 load_dotenv()
@@ -45,6 +46,7 @@ app.include_router(ai_tutor.router)
 app.include_router(events.router)
 app.include_router(teacher.router)
 app.include_router(results.router)
+app.include_router(teacher_ai.router)
 
 @app.get("/")
 def root():
