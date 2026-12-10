@@ -51,3 +51,7 @@ desktop.ini
 *dump.txt
 
 backend/uploads/
+backend/.env
+frontend/.env
+*.pem
+*.key

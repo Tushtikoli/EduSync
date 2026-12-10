@@ -5,7 +5,7 @@ const CONFETTI = ['#FFC83D', '#27D3C3', '#FF9E9E', '#D4CCFF', '#C6F432']
 
 const grade = (p) => (p >= 75 ? 'Distinction 🏆' : p >= 60 ? 'First Class ⭐' : p >= 50 ? 'Second Class 👍' : 'Pass ✅')
 
-export default function ResultCard() {
+export default function ResultCard({ limit = 0 }) {
   const [list, setList] = useState(null)
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function ResultCard() {
         @keyframes fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1 } 100% { transform: translateY(260px) rotate(360deg); opacity: 0 } }
         @keyframes pop { 0% { transform: scale(.5); opacity: 0 } 70% { transform: scale(1.15) } 100% { transform: scale(1); opacity: 1 } }
       `}</style>
-      {list.map((r, i) => {
+      {(limit ? [...list].reverse().slice(0, limit) : list).map((r, i) => {
         const pass = r.status === 'Pass'
         return (
           <div key={i} style={{ ...wrap, background: pass ? 'linear-gradient(135deg,#C6F432,#27D3C3)' : 'linear-gradient(135deg,#FFE08A,#FF9E9E)' }}>
