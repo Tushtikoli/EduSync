@@ -47,3 +47,4 @@ def require_role(*roles: UserRole):
 
 require_teacher = require_role(UserRole.TEACHER)
 require_student = require_role(UserRole.STUDENT)
+require_admin = require_role(UserRole.ADMIN)

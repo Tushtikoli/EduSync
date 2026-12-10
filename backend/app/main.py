@@ -19,6 +19,8 @@ from app.routes import updates
 import app.models.campus_update
 from app.models import community as community_models
 import app.models.result
+import app.models.admin_ext
+from app.routes import admin
 
 load_dotenv()
 
@@ -42,6 +44,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):\d+",
 )
 
 app.include_router(auth.router)
@@ -55,6 +58,8 @@ app.include_router(results.router)
 app.include_router(teacher_ai.router)
 app.include_router(community.router)
 app.include_router(updates.router)
+app.include_router(admin.router)
+app.include_router(admin.complaints_router)
 UPLOADS = Path(__file__).resolve().parents[1] / 'uploads'
 UPLOADS.mkdir(exist_ok=True)
 app.mount('/uploads', StaticFiles(directory=str(UPLOADS)), name='uploads')

@@ -42,7 +42,8 @@ from app.models.attendance import AttendanceRecord
 from app.models.assignment import Assignment, Submission
 from app.models.study_material import StudyMaterial
 import app.models.community          # <-- NEW
-import app.models.campus_update      # <-- NEW
+import app.models.campus_update   
+import app.models.admin_ext
 from app.core.database import Base
 target_metadata = Base.metadata
 target_metadata = Base.metadata
