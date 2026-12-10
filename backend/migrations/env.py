@@ -8,6 +8,15 @@ from alembic import context
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+config = context.config
+
+import os                                      # <-- NEW (5 lines)
+from dotenv import load_dotenv
+load_dotenv()
+_db_url = os.getenv("DATABASE_URL")
+if not _db_url:
+    raise RuntimeError("DATABASE_URL missing in backend/.env")
+config.set_main_option("sqlalchemy.url", _db_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -25,6 +34,17 @@ from app.models.attendance import AttendanceRecord
 from app.models.assignment import Assignment, Submission
 from app.models.study_material import StudyMaterial
 from app.core.database import Base
+
+from app.models.user import User
+from app.models.announcement import Announcement
+from app.models.timetable import TimetableSlot
+from app.models.attendance import AttendanceRecord
+from app.models.assignment import Assignment, Submission
+from app.models.study_material import StudyMaterial
+import app.models.community          # <-- NEW
+import app.models.campus_update      # <-- NEW
+from app.core.database import Base
+target_metadata = Base.metadata
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
