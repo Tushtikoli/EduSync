@@ -22,6 +22,8 @@ import app.models.result
 import app.models.admin_ext
 from app.routes import admin
 from app.routes import admin_ai
+from app.routes import chat
+from app.models.chat import ensure_chat_columns
 
 load_dotenv()
 
@@ -32,6 +34,7 @@ test_connection()
 Base.metadata.create_all(bind=engine)
 # Add new columns to old assignment tables (safe, runs every start).
 ensure_assignment_columns(engine)
+ensure_chat_columns(engine)
 
 app = FastAPI(
     title="EduSync API",
@@ -46,7 +49,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
     allow_origin_regex=r"(http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):\d+|https://[a-zA-Z0-9-]+\.vercel\.app)",
-
+)
 app.include_router(auth.router)
 app.include_router(announcements.router)
 app.include_router(timetable.router)
@@ -61,6 +64,7 @@ app.include_router(updates.router)
 app.include_router(admin.router)
 app.include_router(admin.complaints_router)
 app.include_router(admin_ai.router)
+app.include_router(chat.router)
 UPLOADS = Path(__file__).resolve().parents[1] / 'uploads'
 UPLOADS.mkdir(exist_ok=True)
 app.mount('/uploads', StaticFiles(directory=str(UPLOADS)), name='uploads')

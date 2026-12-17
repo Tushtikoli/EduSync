@@ -1,13 +1,11 @@
+import { Greeting, NoticeBar } from '../../campus/CampusExtras'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
 import CampusUpdates from '../../components/CampusUpdates'
 import UpcomingEvents from '../../components/UpcomingEvents'
 import { Page, Notice, useLoad, card, C, money } from '../../components/admin/ui'
 
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
-}
+
 
 export default function AdminDashboard() {
   const name = (localStorage.getItem('full_name') || 'Admin').split(' ')[0]
@@ -28,8 +26,9 @@ export default function AdminDashboard() {
   ] : []
 
   return (
-    <Page title={`${greeting()}, ${name}`} sub={new Date().toLocaleDateString('en-IN',
-      { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}>
+    <Page title="">
+      <Greeting name={name} />
+      <NoticeBar role="admin" />
       <Notice>{stats.error || week.error}</Notice>
       {stats.loading && <p style={{ color: C.ink, fontWeight: 600 }}>Loading numbers...</p>}
       {!stats.loading && !s && !stats.error && <Notice>Stats came back empty. Press F12, open Console and Network, then tell Claude what you see.</Notice>}

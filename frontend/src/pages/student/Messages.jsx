@@ -1,196 +1,193 @@
 import { useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
+import api from '../../services/api'
 
-const MAX_STRIKES = 3
-
-const normalize = (s) => s.toLowerCase()
-  .replace(/[@4]/g, 'a').replace(/[$5]/g, 's').replace(/0/g, 'o')
-  .replace(/[1!|]/g, 'i').replace(/3/g, 'e')
-  .replace(/[^a-z\s]/g, '').replace(/(.)\1+/g, '$1')
-
-// English + Hindi/Marathi in English letters. Add more any time.
-const FOUL_WORDS = [
-  'fuck', 'fucker', 'shit', 'bitch', 'bastard', 'asshole', 'idiot', 'stupid', 'moron', 'loser', 'dumb',
-  'madarchod', 'maderchod', 'bhenchod', 'behenchod', 'chutiya', 'chutiye', 'gandu',
-  'bhosdike', 'bhosdi', 'harami', 'haramkhor', 'randi', 'lavda', 'kamina', 'kameena',
-  'bhadva', 'bhadvi', 'zavadya', 'zavadi', 'chinal',
-  'lund', 'lauda', 'bsdk', 'bkl', 'mkc',
-].map(normalize)
-
-// strong words also caught when spaced out: f u c k
-const STRONG = ['fuck', 'madarchod', 'maderchod', 'bhenchod', 'behenchod', 'chutiya', 'bhosdike'].map(normalize)
-
-const SUFFIX = ['', 's', 'y', 'ing', 'ed', 'er', 'ers', 'es']
-
-const isFoul = (text) => {
-  const n = normalize(text)
-  const tokens = n.split(/\s+/).filter(Boolean)
-  if (tokens.some(t => FOUL_WORDS.some(w => SUFFIX.some(s => t === w + s)))) return true
-  const compact = n.replace(/\s+/g, '')
-  return STRONG.some(w => compact.includes(w))
+const why = (e) => {
+  const d = e?.response?.data?.detail
+  return typeof d === 'string' ? d : 'Could not reach the server. Is the backend running?'
 }
 
-const GREEN_WORDS = ['thank you', 'thanks', 'great work', 'well done', 'volunteer', 'helped', 'proud', 'congrats']
-const isGreen = (text) => GREEN_WORDS.some(w => text.toLowerCase().includes(w))
+const EMOJIS = ['😀', '😁', '😂', '🤣', '😊', '😍', '🥰', '😘', '😎', '🤩', '🥳', '😇', '🙂', '😉', '😋', '🤔',
+  '😅', '😭', '😢', '😡', '😴', '🤗', '🙄', '😬', '👍', '👎', '👏', '🙌', '🙏', '💪', '👋', '🤝',
+  '✌️', '🔥', '⭐', '✨', '🎉', '💯', '❤️', '💙', '💜', '💚', '💛', '📚', '✏️', '📝', '🎓', '⏰', '✅', '❌']
 
-const CONTACTS = [
-  { id: 1, name: 'Aarohi Patil', role: 'Student' },
-  { id: 2, name: 'Prof. Sharma', role: 'Teacher' },
-  { id: 3, name: 'Diya Mehta', role: 'Student' },
-  { id: 4, name: 'Coding Club', role: 'Group' },
-]
-const START = {
-  1: [{ from: 'them', text: 'Did you finish the DS assignment?' }],
-  2: [{ from: 'them', text: 'Please submit attendance notes by Friday.' }],
-  3: [],
-  4: [{ from: 'them', text: 'Hackathon volunteers needed this Saturday.' }],
+const clock = (iso) => {
+  try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) } catch { return '' }
 }
 
-const RED = '#ff6b6b'
-const GREEN = '#4cc9a0'
-const KEY = 'edusync_chat_moderation_' + (localStorage.getItem('full_name') || 'user')
-
-const load = () => {
-  try { return JSON.parse(localStorage.getItem(KEY)) || { strikes: 0, green: 0 } }
-  catch { return { strikes: 0, green: 0 } }
-}
-const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch { /* ignore */ } }
-
-export default function Messages() {
-  const [active, setActive] = useState(CONTACTS[0].id)
-  const [chats, setChats] = useState(START)
+export default function Messages({ embedded, role = 'student' }) {
+  const [people, setPeople] = useState([])
+  const [active, setActive] = useState(null)
+  const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
-  const [mod, setMod] = useState(load)
-  const [notice, setNotice] = useState(null)
+  const [error, setError] = useState('')
+  const [editing, setEditing] = useState(null)   // message being edited
+  const [menuId, setMenuId] = useState(null)     // message whose Edit / Unsend row is open
+  const [showEmoji, setShowEmoji] = useState(false)
+  const [target, setTarget] = useState(() => new URLSearchParams(window.location.search).get('with') || sessionStorage.getItem('es-chat-with'))
   const endRef = useRef(null)
+  const inputRef = useRef(null)
+  const [params] = useSearchParams()
+  const wanted = params.get('with')
 
-  const msgs = chats[active] || []
-  const contact = CONTACTS.find(c => c.id === active)
-  const banned = mod.strikes >= MAX_STRIKES
-  const score = mod.green - mod.strikes
+  // people list + unread numbers + last message, refreshed every 4 seconds
+  useEffect(() => {
+    let live = true
+    const load = () => api.get('/chat/users').then(r => live && setPeople(r.data)).catch(e => live && setError(why(e)))
+    load()
+    const timer = setInterval(load, 4000)
+    return () => { live = false; clearInterval(timer) }
+  }, [])
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [msgs.length, active])
+  // the bell tells us which chat to open (by link, by event, or by saved note)
+  useEffect(() => { if (wanted) setTarget(wanted) }, [wanted])
+  useEffect(() => {
+    const onOpen = (e) => setTarget(e.detail)
+    window.addEventListener('es-open-chat', onOpen)
+    return () => window.removeEventListener('es-open-chat', onOpen)
+  }, [])
+  useEffect(() => {
+    if (!target) return
+    const p = people.find(x => x.id === target)
+    if (p) { setActive(p); setTarget(null); sessionStorage.removeItem('es-chat-with') }
+  }, [target, people])
 
-  const update = (next) => { setMod(next); save(next) }
+  // new messages in the open chat, every 4 seconds
+  useEffect(() => {
+    setMsgs([]); setEditing(null); setMenuId(null); setShowEmoji(false)
+    if (!active) return
+    let live = true
+    const load = () => api.get(`/chat/${active.id}`).then(r => live && setMsgs(r.data)).catch(e => live && setError(why(e)))
+    load()
+    const timer = setInterval(load, 4000)
+    return () => { live = false; clearInterval(timer) }
+  }, [active])
 
-  const send = () => {
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [msgs.length])
+
+  const reload = async () => {
+    const r = await api.get(`/chat/${active.id}`)
+    setMsgs(r.data)
+  }
+
+  const send = async () => {
     const t = text.trim()
-    if (!t) return
-
-    if (isFoul(t)) {
-      const strikes = mod.strikes + 1
-      update({ ...mod, strikes })
-      setText('')
-      if (strikes >= MAX_STRIKES) {
-        // Later: api.post('/flags/report', { student, strikes }) -> HOD and Admin
-        setNotice({ text: 'Red flag 3 of 3. Message not sent. A report went to your HOD and Admin.' })
-      } else {
-        setNotice({ text: `Message blocked: foul language is not allowed. Red flag ${strikes} of ${MAX_STRIKES}.` })
-      }
-      return
-    }
-
-    const green = isGreen(t)
-    setChats(c => ({ ...c, [active]: [...(c[active] || []), { from: 'me', text: t, green }] }))
-    if (green) update({ ...mod, green: mod.green + 1 })
-    setText('')
-    setNotice(null)
+    if (!t || !active) return
+    try {
+      if (editing) await api.patch(`/chat/message/${editing.id}`, { text: t })
+      else await api.post(`/chat/${active.id}`, { text: t })
+      setText(''); setError(''); setEditing(null); setShowEmoji(false)
+      await reload()
+    } catch (e) { setError(why(e)) }
   }
 
-  const demoUnlock = () => { update({ strikes: 0, green: mod.green }); setNotice(null) }
+  const startEdit = (m) => {
+    setEditing(m); setText(m.text); setMenuId(null); setShowEmoji(false); setError('')
+    setTimeout(() => inputRef.current?.focus(), 0)
+  }
+  const cancelEdit = () => { setEditing(null); setText('') }
 
-  const pill = (color, label) => (
-    <span style={{ padding: '0.4rem 1rem', borderRadius: '999px', fontWeight: 800, fontSize: '0.8rem', color, background: `${color}18`, border: `1px solid ${color}50` }}>
-      {label}
-    </span>
-  )
-
-  if (banned) {
-    return (
-      <DashboardLayout role="student">
-        <div style={{ maxWidth: '560px', margin: '4rem auto', textAlign: 'center' }}>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: RED, margin: 0 }}>Messaging suspended</h1>
-          <p style={{ color: '#1a1a2e', margin: '1rem 0 0.5rem', fontWeight: 600 }}>
-            You used foul language {MAX_STRIKES} times. Score: {score}.
-          </p>
-          <p style={{ color: '#8898aa', margin: 0 }}>
-            Meet your teacher, HOD or admin and give an apology. Your account opens again after they approve it.
-          </p>
-          <button onClick={demoUnlock} style={{ marginTop: '2rem', padding: '0.7rem 1.4rem', borderRadius: '12px', border: '1px dashed #8898aa', background: 'transparent', color: '#8898aa', cursor: 'pointer', fontWeight: 700 }}>
-            Demo only: admin unlock
-          </button>
-        </div>
-      </DashboardLayout>
-    )
+  const unsend = async (m) => {
+    if (!window.confirm('Unsend this message for everyone?')) return
+    try {
+      await api.delete(`/chat/message/${m.id}`)
+      setMenuId(null); setError('')
+      if (editing?.id === m.id) cancelEdit()
+      await reload()
+    } catch (e) { setError(why(e)) }
   }
 
-  return (
-    <DashboardLayout role="student">
-      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-          <div style={{ flex: 1 }}>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1a1a2e', margin: 0 }}>Messages</h1>
-            <p style={{ color: '#8898aa', margin: '0.25rem 0 0' }}>Private chat. End-to-end encryption comes with the backend.</p>
-          </div>
-          {pill(score < 0 ? RED : GREEN, `Score: ${score}`)}
-          {pill(GREEN, `Green: ${mod.green}`)}
-          {pill(RED, `Red: ${mod.strikes} of ${MAX_STRIKES}`)}
+  const addEmoji = (em) => {
+    const el = inputRef.current
+    const s = el?.selectionStart ?? text.length
+    const e = el?.selectionEnd ?? s
+    setText(text.slice(0, s) + em + text.slice(e))
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(s + em.length, s + em.length) })
+  }
+
+  // unread first, then newest chat, then A to Z
+  const sorted = [...people].sort((a, b) =>
+    (b.unread > 0) - (a.unread > 0) || (b.last_at || '').localeCompare(a.last_at || '') || a.name.localeCompare(b.name))
+
+  const box = { borderRadius: 26, padding: '0.9rem', background: 'white' }
+  const tiny = { border: '2px solid #1B1340', background: 'white', borderRadius: 999, padding: '2px 12px', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', color: '#1B1340' }
+
+  const page = (
+    <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+      {!embedded && <h1>Messages</h1>}
+      <div style={{ display: 'flex', gap: 20, height: '66vh', minHeight: 420, flexWrap: 'wrap' }}>
+        <div className="es-box" style={{ ...box, width: 260, height: '100%', overflowY: 'auto' }}>
+          {sorted.map(p => (
+            <div className="es-tile" data-on={active?.id === p.id} key={p.id}
+              onClick={() => { setActive(p); setError('') }}
+              style={{ padding: '0.7rem 1rem', marginBottom: 14, cursor: 'pointer', position: 'relative' }}>
+              {p.unread > 0 && active?.id !== p.id && (
+                <span style={{ position: 'absolute', top: -8, right: -6, minWidth: 24, height: 24, padding: '0 6px', boxSizing: 'border-box', borderRadius: 999, background: '#FF4D6D', color: 'white', border: '2.5px solid #1B1340', fontSize: '0.75rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{p.unread}</span>
+              )}
+              <p style={{ margin: 0, fontWeight: 700 }}>{p.name}</p>
+              <p style={{ margin: 0, fontSize: '0.72rem', textTransform: 'capitalize' }}>{p.role}</p>
+              {p.email && <p style={{ margin: 0, fontSize: '0.7rem', wordBreak: 'break-all' }}>{p.email}</p>}
+              {p.last_text && (
+                <p style={{ margin: '2px 0 0', fontSize: '0.72rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: p.unread > 0 ? 800 : 500 }}>{p.last_text}</p>
+              )}
+            </div>
+          ))}
         </div>
 
-        <div style={{ display: 'flex', gap: '1rem', height: '66vh', minHeight: '420px' }}>
-          <div style={{ width: '260px', background: 'rgba(255,255,255,0.8)', borderRadius: '20px', padding: '0.75rem', overflowY: 'auto', boxShadow: '0 4px 14px rgba(176,196,222,0.25)' }}>
-            {CONTACTS.map(c => (
-              <div key={c.id} onClick={() => setActive(c.id)} style={{
-                padding: '0.8rem 1rem', borderRadius: '14px', cursor: 'pointer', marginBottom: '0.3rem',
-                background: active === c.id ? 'linear-gradient(135deg, #ff8c69, #ffb347)' : 'transparent',
-                color: active === c.id ? 'white' : '#1a1a2e',
-              }}>
-                <p style={{ margin: 0, fontWeight: 700, fontSize: '0.9rem' }}>{c.name}</p>
-                <p style={{ margin: 0, fontSize: '0.72rem', opacity: 0.75 }}>{c.role}</p>
+        <div className="es-box" style={{ ...box, flex: 1, minWidth: 260, height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+          <b>{active ? active.name : 'Pick a person to chat'}</b>
+          <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '0.8rem 0' }}>
+            {msgs.map(m => (
+              <div key={m.id} style={{ alignSelf: m.mine ? 'flex-end' : 'flex-start', maxWidth: '70%', display: 'flex', flexDirection: 'column', alignItems: m.mine ? 'flex-end' : 'flex-start' }}>
+                {m.deleted ? (
+                  <div style={{ padding: '0.5rem 1rem', borderRadius: 18, border: '2px dashed #9A93C0', color: '#7A74A0', fontStyle: 'italic' }}>🚫 Message unsent</div>
+                ) : (
+                  <div
+                    onClick={() => m.mine && setMenuId(menuId === m.id ? null : m.id)}
+                    style={{ padding: '0.6rem 1rem', borderRadius: 18, border: '2.5px solid #1B1340', background: m.mine ? '#C6F432' : '#D4CCFF', color: '#1B1340', cursor: m.mine ? 'pointer' : 'default', wordBreak: 'break-word' }}>
+                    {m.text}
+                  </div>
+                )}
+                <span style={{ fontSize: '0.65rem', color: '#7A74A0', marginTop: 2 }}>
+                  {clock(m.at)}{m.edited && !m.deleted ? ' · edited' : ''}
+                </span>
+                {m.mine && !m.deleted && menuId === m.id && (
+                  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                    <button style={tiny} onClick={() => startEdit(m)}>✏️ Edit</button>
+                    <button style={{ ...tiny, background: '#FFE0E6' }} onClick={() => unsend(m)}>🗑 Unsend</button>
+                  </div>
+                )}
               </div>
             ))}
+            <div ref={endRef} />
           </div>
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'rgba(255,255,255,0.8)', borderRadius: '20px', boxShadow: '0 4px 14px rgba(176,196,222,0.25)', overflow: 'hidden' }}>
-            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid rgba(176,196,222,0.4)', fontWeight: 800, color: '#1a1a2e' }}>
-              {contact.name}
+          {error && <p style={{ color: '#d6336c', fontWeight: 700, margin: '0 0 6px' }}>{error}</p>}
+          {editing && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, fontWeight: 700, fontSize: '0.85rem' }}>
+              ✏️ Editing message
+              <button style={tiny} onClick={cancelEdit}>Cancel</button>
             </div>
+          )}
 
-            <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              {msgs.length === 0 && <p style={{ color: '#8898aa' }}>No messages yet. Say hello.</p>}
-              {msgs.map((m, i) => (
-                <div key={i} style={{ alignSelf: m.from === 'me' ? 'flex-end' : 'flex-start', maxWidth: '70%' }}>
-                  <div style={{
-                    padding: '0.65rem 1rem', borderRadius: '16px', fontSize: '0.9rem',
-                    background: m.from === 'me' ? 'linear-gradient(135deg, #ff8c69, #ffb347)' : '#eef2f8',
-                    color: m.from === 'me' ? 'white' : '#1a1a2e',
-                  }}>{m.text}</div>
-                  {m.green && <p style={{ margin: '0.2rem 0 0', fontSize: '0.7rem', fontWeight: 800, color: GREEN, textAlign: 'right' }}>Green flag: good work</p>}
-                </div>
+          {showEmoji && (
+            <div style={{ position: 'absolute', left: 16, bottom: 78, zIndex: 5, width: 'min(330px, 90%)', background: 'white', border: '2.5px solid #1B1340', borderRadius: 20, boxShadow: '4px 4px 0 #1B1340', padding: 10, display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4 }}>
+              {EMOJIS.map(em => (
+                <button key={em} onClick={() => addEmoji(em)} style={{ fontSize: '1.3rem', background: 'none', border: 'none', cursor: 'pointer', padding: 2, borderRadius: 8 }}>{em}</button>
               ))}
-              <div ref={endRef} />
             </div>
+          )}
 
-            {notice && (
-              <div style={{ padding: '0.7rem 1.25rem', background: `${RED}15`, color: RED, fontWeight: 700, fontSize: '0.85rem', borderTop: `1px solid ${RED}40` }}>
-                {notice.text}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: '0.5rem', padding: '0.9rem 1.25rem', borderTop: '1px solid rgba(176,196,222,0.4)' }}>
-              <input
-                value={text} onChange={e => setText(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && send()}
-                placeholder="Type a message..."
-                style={{ flex: 1, padding: '0.75rem 1rem', borderRadius: '14px', border: '1px solid rgba(176,196,222,0.7)', outline: 'none', fontSize: '0.9rem', color: '#1a1a2e' }}
-              />
-              <button onClick={send} style={{ padding: '0 1.4rem', borderRadius: '14px', border: 'none', cursor: 'pointer', color: 'white', fontWeight: 800, background: 'linear-gradient(135deg, #ff8c69, #ffb347)' }}>
-                Send
-              </button>
-            </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button className="es-btn" onClick={() => setShowEmoji(v => !v)} disabled={!active} aria-label="Emoji" style={{ fontSize: '1.2rem', padding: '0 14px' }}>😊</button>
+            <input ref={inputRef} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()}
+              placeholder={editing ? 'Change your message...' : 'Type a message...'} disabled={!active} style={{ flex: 1, minWidth: 0, padding: '0.75rem 1rem' }} />
+            <button className="es-btn on" onClick={send} disabled={!active}>{editing ? 'Save' : 'Send'}</button>
           </div>
         </div>
       </div>
-    </DashboardLayout>
+    </div>
   )
+  return embedded ? page : <DashboardLayout role={role}>{page}</DashboardLayout>
 }

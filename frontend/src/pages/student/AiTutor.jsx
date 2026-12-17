@@ -69,18 +69,18 @@ export default function AiTutor() {
       <div style={{maxWidth: '900px', margin: '0 auto', height: 'calc(100vh - 4rem)', display: 'flex', flexDirection: 'column'}}>
 
         <div style={{marginBottom: '1.5rem'}}>
-          <h1 style={{fontSize: '1.75rem', fontWeight: '800', color: '#1e293b', letterSpacing: '-0.02em'}}>
-            AI Study Buddy 🤖
+          <h1 style={{fontSize: '1.75rem', fontWeight: '800', color: '#1B1340', letterSpacing: '-0.02em'}}>
+            AI Study Buddy
           </h1>
           <p style={{color: '#94a3b8', marginTop: '0.25rem'}}>Ask Sync anything about your syllabus</p>
         </div>
 
         <div style={{display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap'}}>
           {subjects.map(s => (
-            <button key={s} onClick={() => setSubject(s)} style={{
+            <button className="es-pill" key={s} onClick={() => setSubject(s)} style={{
               padding: '0.4rem 1rem', borderRadius: '999px', border: 'none',
               cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem',
-              background: subject === s ? '#2563eb' : '#f1f5f9',
+              background: subject === s ? '#6C4DFF' : '#f1f5f9',
               color: subject === s ? 'white' : '#64748b',
               transition: 'all 0.2s',
             }}>
@@ -89,9 +89,9 @@ export default function AiTutor() {
           ))}
         </div>
 
-        <div style={{
+        <div className="es-tutor" style={{
           flex: 1, background: 'white', borderRadius: '20px',
-          boxShadow: '0 2px 12px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9',
+          boxShadow: '5px 5px 0 #1B1340', border: '2.5px solid #1B1340',
           display: 'flex', flexDirection: 'column', overflow: 'hidden',
         }}>
           <div style={{
@@ -106,24 +106,24 @@ export default function AiTutor() {
                 {msg.role === 'assistant' && (
                   <div style={{
                     width: '36px', height: '36px', borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #2563eb, #0891b2)',
+                    background: '#6C4DFF',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '1rem', marginRight: '0.75rem', flexShrink: 0,
                   }}>
-                    🤖
+                   
                   </div>
                 )}
                 <div style={{
                   maxWidth: '70%',
                   background: msg.role === 'user'
-                    ? 'linear-gradient(135deg, #2563eb, #0891b2)'
+                    ? '#6C4DFF'
                     : '#f8fafc',
-                  color: msg.role === 'user' ? 'white' : '#1e293b',
+                  color: msg.role === 'user' ? 'white' : '#1B1340',
                   borderRadius: msg.role === 'user' ? '20px 20px 4px 20px' : '20px 20px 20px 4px',
                   padding: '0.875rem 1.125rem',
                   fontSize: '0.9rem',
                   lineHeight: '1.6',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  boxShadow: '5px 5px 0 #1B1340',
                   whiteSpace: 'pre-wrap',
                 }}>
                   {msg.content}
@@ -134,10 +134,10 @@ export default function AiTutor() {
               <div style={{display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
                 <div style={{
                   width: '36px', height: '36px', borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #2563eb, #0891b2)',
+                  background: '#6C4DFF',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
-                  🤖
+                 
                 </div>
                 <div style={{
                   background: '#f8fafc', borderRadius: '20px 20px 20px 4px',
@@ -162,19 +162,19 @@ export default function AiTutor() {
               placeholder="Ask Sync anything... (Press Enter to send)"
               rows={1}
               style={{
-                flex: 1, border: '2px solid #e2e8f0', borderRadius: '14px',
+                flex: 1, border: '2.5px solid #1B1340', borderRadius: '14px',
                 padding: '0.75rem 1rem', fontSize: '0.9rem', outline: 'none',
                 resize: 'none', fontFamily: 'inherit', lineHeight: '1.5',
                 transition: 'border-color 0.2s',
               }}
-              onFocus={e => e.target.style.borderColor = '#2563eb'}
+              onFocus={e => e.target.style.borderColor = '#6C4DFF'}
               onBlur={e => e.target.style.borderColor = '#e2e8f0'}
             />
             <button
               onClick={sendMessage}
               disabled={loading || !input.trim()}
               style={{
-                background: loading || !input.trim() ? '#e2e8f0' : 'linear-gradient(135deg, #2563eb, #0891b2)',
+                background: loading || !input.trim() ? '#e2e8f0' : '#6C4DFF',
                 color: loading || !input.trim() ? '#94a3b8' : 'white',
                 border: 'none', borderRadius: '14px',
                 padding: '0.75rem 1.5rem', fontWeight: '700',

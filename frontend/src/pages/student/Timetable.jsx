@@ -22,18 +22,18 @@ export default function StudentTimetable() {
     <DashboardLayout role="student">
       <div style={{maxWidth: '1000px', margin: '0 auto'}}>
         <div style={{marginBottom: '2rem'}}>
-          <h1 style={{fontSize: '1.75rem', fontWeight: '800', color: '#1e293b', letterSpacing: '-0.02em'}}>
-            Timetable 📅
+          <h1 style={{fontSize: '1.75rem', fontWeight: '800', color: '#1B1340', letterSpacing: '-0.02em'}}>
+            Timetable
           </h1>
           <p style={{color: '#94a3b8', marginTop: '0.25rem'}}>Weekly class schedule</p>
         </div>
 
         <div style={{display: 'flex', gap: '0.5rem', marginBottom: '1.5rem', flexWrap: 'wrap'}}>
           {days.map((day) => (
-            <button key={day} onClick={() => setActiveDay(day)} style={{
+            <button className="es-pill" key={day} onClick={() => setActiveDay(day)} style={{
               padding: '0.5rem 1.25rem', borderRadius: '999px', border: 'none',
               cursor: 'pointer', fontWeight: '600', fontSize: '0.875rem',
-              background: activeDay === day ? '#2563eb' : '#f1f5f9',
+              background: activeDay === day ? '#6C4DFF' : '#f1f5f9',
               color: activeDay === day ? 'white' : '#64748b',
               transition: 'all 0.2s',
             }}>
@@ -47,17 +47,17 @@ export default function StudentTimetable() {
         ) : daySlots.length === 0 ? (
           <div style={{
             textAlign: 'center', padding: '4rem', background: 'white',
-            borderRadius: '20px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)'
+            borderRadius: '20px', boxShadow: '5px 5px 0 #1B1340'
           }}>
             <p style={{fontSize: '3rem'}}>🎉</p>
-            <p style={{color: '#1e293b', fontWeight: '600', marginTop: '1rem'}}>No classes on {activeDay}!</p>
+            <p style={{color: '#1B1340', fontWeight: '600', marginTop: '1rem'}}>No classes on {activeDay}!</p>
           </div>
         ) : (
           <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
             {daySlots.map((c, i) => (
-              <div key={c.id} style={{
+              <div key={c.id} className="es-tile es-slot" style={{
                 background: 'white', borderRadius: '16px', padding: '1.25rem',
-                boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
+                boxShadow: '5px 5px 0 #1B1340',
                 borderLeft: `5px solid ${colors[i % colors.length]}`,
                 display: 'flex', alignItems: 'center', gap: '1.5rem',
               }}>
@@ -72,7 +72,7 @@ export default function StudentTimetable() {
                   <p style={{fontSize: '0.75rem', color: '#94a3b8'}}>{c.end_time}</p>
                 </div>
                 <div style={{flex: 1}}>
-                  <p style={{fontWeight: '700', fontSize: '1rem', color: '#1e293b'}}>{c.subject}</p>
+                  <p style={{fontWeight: '700', fontSize: '1rem', color: '#1B1340'}}>{c.subject}</p>
                   <p style={{fontSize: '0.875rem', color: '#94a3b8', marginTop: '0.25rem'}}>
                     {c.teacher_name} · {c.room}
                   </p>

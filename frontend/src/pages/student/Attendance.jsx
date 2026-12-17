@@ -25,7 +25,7 @@ export default function StudentAttendance() {
   }
 
   const getColor = (percent) => {
-    if (percent >= 75) return '#ff8c69'
+    if (percent >= 75) return '#6C4DFF'
     if (percent >= 60) return '#ffb347'
     return '#ff6b6b'
   }
@@ -41,23 +41,23 @@ export default function StudentAttendance() {
 
       <div style={{maxWidth: '1000px', margin: '0 auto'}}>
         <div style={{marginBottom: '2rem', animation: 'slide-up 0.5s ease'}}>
-          <h1 style={{fontSize: '1.75rem', fontWeight: '800', color: '#1a1a2e', letterSpacing: '-0.02em'}}>
-            Attendance 📊
+          <h1 style={{fontSize: '1.75rem', fontWeight: '800', color: '#1B1340', letterSpacing: '-0.02em'}}>
+            Attendance
           </h1>
           <p style={{color: '#8898aa', marginTop: '0.25rem'}}>Track your attendance and stay above 75%</p>
         </div>
 
         <div style={{
-          background: 'linear-gradient(135deg, #ff8c69, #ffb347, #9b8ec4)',
+          background: '#6C4DFF',
           borderRadius: '24px', padding: '2rem',
           marginBottom: '2rem', position: 'relative', overflow: 'hidden',
-          boxShadow: '0 8px 30px rgba(255,140,105,0.3)',
+          boxShadow: '5px 5px 0 #1B1340',
           animation: 'slide-up 0.5s ease 0.1s both',
         }}>
           <div style={{
             position: 'absolute', top: '-40px', right: '-40px',
             width: '180px', height: '180px', borderRadius: '50%',
-            background: 'rgba(255,255,255,0.15)',
+            background: 'white',
           }} />
           <div style={{display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap'}}>
             <div style={{position: 'relative'}}>
@@ -93,10 +93,10 @@ export default function StudentAttendance() {
                   { label: 'Missed', value: totalConducted - totalAttended },
                 ].map((item, i) => (
                   <div key={i} style={{
-                    background: 'rgba(255,255,255,0.2)',
+                    background: 'white',
                     borderRadius: '12px', padding: '0.5rem 1rem',
                     backdropFilter: 'blur(10px)',
-                    border: '1px solid rgba(255,255,255,0.3)',
+                    border: '2.5px solid #1B1340',
                   }}>
                     <p style={{fontSize: '1.25rem', fontWeight: '900'}}>{item.value}</p>
                     <p style={{fontSize: '0.7rem', opacity: 0.85}}>{item.label}</p>
@@ -116,11 +116,11 @@ export default function StudentAttendance() {
 
             return (
               <div key={i} className="subject-card" style={{
-                background: 'rgba(255,255,255,0.75)',
+                background: 'white',
                 backdropFilter: 'blur(20px)',
                 borderRadius: '20px', padding: '1.25rem 1.5rem',
-                border: '1px solid rgba(255,255,255,0.9)',
-                boxShadow: '0 4px 15px rgba(176,196,222,0.2)',
+                border: '2.5px solid #1B1340',
+                boxShadow: '5px 5px 0 #1B1340',
                 display: 'flex', alignItems: 'center', gap: '1.5rem',
                 animation: `slide-up 0.4s ease ${i * 0.08}s both`,
               }}>
@@ -146,12 +146,12 @@ export default function StudentAttendance() {
                 <div style={{flex: 1}}>
                   <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem'}}>
                     <div>
-                      <p style={{fontWeight: '700', fontSize: '1rem', color: '#1a1a2e'}}>{subject.subject}</p>
+                      <p style={{fontWeight: '700', fontSize: '1rem', color: '#1B1340'}}>{subject.subject}</p>
                       <p style={{fontSize: '0.75rem', color: '#8898aa'}}>{subject.teacher} · {subject.attended}/{subject.conducted} classes</p>
                     </div>
                     <span style={{
                       fontSize: '0.75rem', fontWeight: '700',
-                      color: status === 'safe' ? '#ff8c69' : status === 'warning' ? '#ffb347' : '#ff6b6b',
+                      color: status === 'safe' ? '#6C4DFF' : status === 'warning' ? '#ffb347' : '#ff6b6b',
                       background: status === 'safe' ? '#fff5f0' : status === 'warning' ? '#fff8f0' : '#fff0f0',
                       padding: '0.3rem 0.75rem', borderRadius: '999px',
                       border: `1px solid ${status === 'safe' ? '#ffddd0' : status === 'warning' ? '#ffe8c0' : '#ffd0d0'}`,
@@ -166,7 +166,7 @@ export default function StudentAttendance() {
                       width: `${percent}%`, height: '100%',
                       background: `linear-gradient(90deg, ${color}, ${color}80)`,
                       borderRadius: '999px',
-                      boxShadow: `0 2px 6px ${color}50`,
+                      boxShadow: '5px 5px 0 #1B1340',
                       transition: 'width 1s ease',
                     }} />
                   </div>

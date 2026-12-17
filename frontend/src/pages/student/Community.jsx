@@ -1,11 +1,12 @@
+import Messages from './Messages'
 import { useState, useEffect, useRef } from 'react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import api from '../../services/api'
 import { fmtDay, errText } from '../../utils/dates'
 import EventCover from '../../components/EventCover'
 
-const GRAD = 'linear-gradient(135deg, #ff8c69, #ffb347)'
-const CARD = { background: 'rgba(255,255,255,0.88)', borderRadius: '20px', padding: '1.25rem', boxShadow: '0 4px 14px rgba(176,196,222,0.25)' }
+const GRAD = '#6C4DFF'
+const CARD = { background: 'white', borderRadius: '20px', padding: '1.25rem', boxShadow: '5px 5px 0 #1B1340' }
 const ME = localStorage.getItem('full_name') || 'You'
 const HOUR = 3600 * 1000
 const now = () => Date.now()
@@ -116,7 +117,7 @@ export default function Community() {
   const liveStories = stories.filter((s) => now() - new Date(s.createdAt).getTime() < 24 * HOUR)
 
   const tabBtn = (key, label) => (
-    <button onClick={() => setTab(key)} style={{
+    <button className="es-pill" onClick={() => setTab(key)} style={{
       padding: '0.6rem 1.4rem', borderRadius: '999px', border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: '0.9rem',
       background: tab === key ? GRAD : 'rgba(255,255,255,0.8)', color: tab === key ? 'white' : '#8898aa',
     }}>{label}</button>
@@ -126,89 +127,20 @@ export default function Community() {
 
   return (
     <DashboardLayout role="student">
-      <div style={{ maxWidth: '760px', margin: '0 auto' }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1a1a2e', margin: 0 }}>Community</h1>
-        <p style={{ color: '#8898aa', margin: '0.25rem 0 1rem' }}>Posts and events from your campus.</p>
+      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+        <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1B1340', margin: 0 }}>Community</h1>
+        <p style={{ color: '#8898aa', margin: '0.25rem 0 1rem' }}>Messages and events from your campus.</p>
 
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem' }}>
-          {tabBtn('feed', 'Feed')}
+          {tabBtn('feed', 'Messages')}
           {tabBtn('events', 'Events')}
         </div>
 
-        {tab === 'feed' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ ...CARD, display: 'flex', gap: '1rem', overflowX: 'auto' }}>
-              <div onClick={() => storyFile.current.click()} style={{ textAlign: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                <div style={{ width: 64, height: 64, borderRadius: '50%', border: '2px dashed #ff8c69', color: '#ff8c69', fontSize: '1.8rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</div>
-                <p style={{ margin: '0.3rem 0 0', fontSize: '0.72rem', color: '#8898aa', fontWeight: 700 }}>Your snap</p>
-              </div>
-              <input ref={storyFile} type="file" accept="image/*,video/*" onChange={addStory} style={{ display: 'none' }} />
-              {liveStories.map((s) => (
-                <div key={s.id} onClick={() => setViewer(s)} style={{ textAlign: 'center', cursor: 'pointer', flexShrink: 0 }}>
-                  <div style={{ padding: 3, borderRadius: '50%', background: GRAD }}>
-                    <div style={{ width: 58, height: 58, borderRadius: '50%', background: '#fff', border: '2px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: '#ff8c69', fontSize: '1.2rem' }}>{s.author[0]}</div>
-                  </div>
-                  <p style={{ margin: '0.3rem 0 0', fontSize: '0.72rem', color: '#1a1a2e', fontWeight: 700, maxWidth: 70, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.author}</p>
-                </div>
-              ))}
-            </div>
-
-            <div style={CARD}>
-              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Share something with campus..." rows={3}
-                style={{ width: '100%', boxSizing: 'border-box', padding: '0.75rem 1rem', borderRadius: '14px', border: '1px solid rgba(176,196,222,0.7)', outline: 'none', fontSize: '0.9rem', color: '#1a1a2e', resize: 'none', fontFamily: 'inherit' }} />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.7rem', flexWrap: 'wrap' }}>
-                <button onClick={() => setTemp((t) => !t)} style={{ padding: '0.5rem 1rem', borderRadius: '12px', cursor: 'pointer', fontWeight: 700, border: '1px solid ' + (temp ? '#9b8ec4' : 'rgba(176,196,222,0.7)'), background: temp ? 'rgba(155,142,196,0.15)' : 'white', color: temp ? '#9b8ec4' : '#8898aa' }}>
-                  {temp ? 'Disappears in 24h' : 'Permanent'}
-                </button>
-                <div style={{ flex: 1 }} />
-                <button onClick={addPost} style={{ padding: '0.55rem 1.5rem', borderRadius: '12px', border: 'none', cursor: 'pointer', color: 'white', fontWeight: 800, background: GRAD }}>Post</button>
-              </div>
-            </div>
-
-            {loading && <p style={{ color: '#8898aa' }}>Loading...</p>}
-            {!loading && posts.length === 0 && <div style={{ ...CARD, color: '#8898aa', textAlign: 'center' }}>No posts yet. Be the first!</div>}
-
-            {posts.map((p) => (
-              <div key={p.id} style={CARD}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-                  <div style={{ width: 40, height: 40, borderRadius: '50%', background: GRAD, color: 'white', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{(p.author || '?')[0]}</div>
-                  <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontWeight: 800, color: '#1a1a2e', fontSize: '0.9rem' }}>{p.author}</p>
-                    <p style={{ margin: 0, color: '#8898aa', fontSize: '0.75rem' }}>{p.role} {'\u00B7'} {timeAgo(p.created_at)}</p>
-                  </div>
-                  {p.expires_at && <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#9b8ec4', background: 'rgba(155,142,196,0.15)', padding: '0.25rem 0.7rem', borderRadius: '999px' }}>24h</span>}
-                  {p.can_delete && <span onClick={() => removePost(p)} style={{ cursor: 'pointer', fontSize: '0.78rem', fontWeight: 800, color: '#ff6b6b' }}>Delete</span>}
-                </div>
-                <p style={{ margin: '0 0 0.8rem', color: '#1a1a2e', fontSize: '0.95rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{p.text}</p>
-                <div style={{ display: 'flex', gap: '1.3rem' }}>
-                  <span onClick={() => vote(p, 1)} style={react(p.my_vote === 1, '#ff6b6b')}>{p.my_vote === 1 ? '\u2665' : '\u2661'} {p.likes}</span>
-                  <span onClick={() => vote(p, -1)} style={react(p.my_vote === -1, '#9b8ec4')}>{'\u{1F44E}'} {p.dislikes}</span>
-                  <span onClick={() => setOpen(open === p.id ? null : p.id)} style={react(open === p.id, '#ff8c69')}>{'\u{1F4AC}'} {p.comments.length}</span>
-                  <span onClick={() => share(p.id)} style={react(false, '')}>{'\u2197'} Share</span>
-                </div>
-                {open === p.id && (
-                  <div style={{ marginTop: '0.9rem', borderTop: '1px solid rgba(176,196,222,0.4)', paddingTop: '0.8rem' }}>
-                    {p.comments.map((c) => (
-                      <p key={c.id} style={{ margin: '0 0 0.5rem', fontSize: '0.85rem', color: '#1a1a2e' }}>
-                        <b>{c.author}</b> {c.text}
-                        {c.can_delete && <span onClick={() => removeComment(p, c)} style={{ marginLeft: 8, cursor: 'pointer', color: '#ff6b6b', fontWeight: 800, fontSize: '0.75rem' }}>Delete</span>}
-                      </p>
-                    ))}
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <input value={cText[p.id] || ''} onChange={(e) => setCText((c) => ({ ...c, [p.id]: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && addComment(p)} placeholder="Add a comment..."
-                        style={{ flex: 1, padding: '0.55rem 0.9rem', borderRadius: '12px', border: '1px solid rgba(176,196,222,0.7)', outline: 'none', fontSize: '0.85rem' }} />
-                      <button onClick={() => addComment(p)} style={{ padding: '0 1.1rem', borderRadius: '12px', border: 'none', cursor: 'pointer', color: 'white', fontWeight: 800, background: GRAD }}>Send</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {tab === 'feed' && <Messages embedded />}
 
         {tab === 'events' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {events.length === 0 && <div style={{ ...CARD, color: '#8898aa', textAlign: 'center' }}>No events yet.</div>}
+            {events.length === 0 && <div className="es-box" style={{ ...CARD, color: '#8898aa', textAlign: 'center' }}>No events yet.</div>}
             {events.map((ev) => {
               const going = ev.i_reserved
               const full = ev.seats_left <= 0 && !going
@@ -217,11 +149,11 @@ export default function Community() {
                   <EventCover title={ev.title} height={120} />
                   <div style={{ padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, minWidth: '190px' }}>
-                      <p style={{ margin: 0, fontWeight: 800, color: '#1a1a2e' }}>{ev.title}</p>
+                      <p style={{ margin: 0, fontWeight: 800, color: '#1B1340' }}>{ev.title}</p>
                       <p style={{ margin: '0.25rem 0 0', color: '#8898aa', fontSize: '0.8rem' }}>{fmtDay(ev.event_date)} {'\u00B7'} {ev.location}</p>
                       <p style={{ margin: '0.15rem 0 0', color: '#8898aa', fontSize: '0.8rem' }}>{ev.seats_taken} going {'\u00B7'} {ev.seats_left} seats left</p>
                     </div>
-                    <button disabled={full} onClick={() => toggleRsvp(ev)} style={{
+                    <button className="es-pill" disabled={full} onClick={() => toggleRsvp(ev)} style={{
                       padding: '0.65rem 1.4rem', borderRadius: '12px', cursor: full ? 'default' : 'pointer', fontWeight: 800,
                       border: going ? '1px solid #4cc9a0' : 'none',
                       background: going ? 'rgba(76,201,160,0.12)' : GRAD,
@@ -245,7 +177,7 @@ export default function Community() {
       )}
 
       {toast && (
-        <div style={{ position: 'fixed', bottom: '2rem', left: '50%', transform: 'translateX(-50%)', background: '#1a1a2e', color: 'white', padding: '0.7rem 1.4rem', borderRadius: '999px', fontWeight: 700, fontSize: '0.85rem', zIndex: 60 }}>{toast}</div>
+        <div style={{ position: 'fixed', bottom: '2rem', left: '50%', transform: 'translateX(-50%)', background: '#1B1340', color: 'white', padding: '0.7rem 1.4rem', borderRadius: '999px', fontWeight: 700, fontSize: '0.85rem', zIndex: 60 }}>{toast}</div>
       )}
     </DashboardLayout>
   )

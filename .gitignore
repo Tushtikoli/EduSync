@@ -55,3 +55,11 @@ backend/.env
 frontend/.env
 *.pem
 *.key
+
+*.zip
+.env
+node_modules
+.venv
+__pycache__
+frontend/dist
+*.before_*

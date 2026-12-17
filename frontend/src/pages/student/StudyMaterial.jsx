@@ -35,24 +35,24 @@ export default function StudyMaterial() {
   return (
     <DashboardLayout role="student">
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1a1a2e' }}>Study Material 📚</h1>
+        <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#1B1340' }}>Study Material</h1>
         <p style={{ color: '#8898aa', margin: '0.25rem 0 1.25rem' }}>Notes, slides and guides from your teachers</p>
 
         <input
           value={query} onChange={e => setQuery(e.target.value)} placeholder="Search material..."
           style={{
             width: '100%', padding: '0.8rem 1.1rem', borderRadius: '14px', marginBottom: '1rem',
-            border: '1px solid rgba(176,196,222,0.7)', background: 'rgba(255,255,255,0.85)',
-            outline: 'none', fontSize: '0.9rem', color: '#1a1a2e', boxSizing: 'border-box',
+            border: '2.5px solid #1B1340', background: 'white',
+            outline: 'none', fontSize: '0.9rem', color: '#1B1340', boxSizing: 'border-box',
           }}
         />
 
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
           {SUBJECTS.map(s => (
-            <button key={s} onClick={() => setSubject(s)} style={{
+            <button className="es-pill" key={s} onClick={() => setSubject(s)} style={{
               padding: '0.45rem 1rem', borderRadius: '999px', cursor: 'pointer', fontWeight: 700, fontSize: '0.8rem',
               border: 'none', color: subject === s ? 'white' : '#8898aa',
-              background: subject === s ? 'linear-gradient(135deg, #ff8c69, #ffb347)' : 'rgba(255,255,255,0.8)',
+              background: subject === s ? '#6C4DFF' : 'rgba(255,255,255,0.8)',
             }}>{s}</button>
           ))}
         </div>
@@ -61,20 +61,20 @@ export default function StudyMaterial() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
           {list.map(m => (
-            <div key={m.id} style={{
-              background: 'rgba(255,255,255,0.8)', borderRadius: '20px', padding: '1.25rem',
-              borderTop: `4px solid ${TYPE_COLOR[m.type]}`, boxShadow: '0 4px 14px rgba(176,196,222,0.25)',
+            <div className="es-tile" key={m.id} style={{
+              background: 'white', borderRadius: '20px', padding: '1.25rem',
+              borderTop: `4px solid ${TYPE_COLOR[m.type]}`, boxShadow: '5px 5px 0 #1B1340',
             }}>
               <span style={{
                 fontSize: '0.7rem', fontWeight: 800, padding: '0.2rem 0.7rem', borderRadius: '999px',
                 color: TYPE_COLOR[m.type], background: `${TYPE_COLOR[m.type]}20`,
               }}>{m.type}</span>
-              <h3 style={{ margin: '0.7rem 0 0.2rem', fontSize: '1rem', fontWeight: 800, color: '#1a1a2e' }}>{m.title}</h3>
+              <h3 style={{ margin: '0.7rem 0 0.2rem', fontSize: '1rem', fontWeight: 800, color: '#1B1340' }}>{m.title}</h3>
               <p style={{ margin: 0, fontSize: '0.8rem', color: '#8898aa' }}>{m.subject}</p>
               <p style={{ margin: '0.2rem 0 1rem', fontSize: '0.75rem', color: '#8898aa' }}>{m.by} · {m.size}</p>
-              <button onClick={() => download(m)} style={{
+              <button className="es-pill" onClick={() => download(m)} style={{
                 width: '100%', padding: '0.6rem', borderRadius: '12px', border: 'none', cursor: 'pointer',
-                color: 'white', fontWeight: 800, background: 'linear-gradient(135deg, #ff8c69, #ffb347)',
+                color: 'white', fontWeight: 800, background: '#6C4DFF',
               }}>Download</button>
             </div>
           ))}
@@ -84,7 +84,7 @@ export default function StudyMaterial() {
       {toast && (
         <div style={{
           position: 'fixed', bottom: '2rem', left: '50%', transform: 'translateX(-50%)',
-          background: '#1a1a2e', color: 'white', padding: '0.8rem 1.5rem',
+          background: '#1B1340', color: 'white', padding: '0.8rem 1.5rem',
           borderRadius: '14px', fontWeight: 700, fontSize: '0.85rem', zIndex: 50,
         }}>{toast}</div>
       )}

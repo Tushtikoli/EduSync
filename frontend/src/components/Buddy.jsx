@@ -88,7 +88,7 @@ export default function Buddy() {
   const INK = '#1B1340'
 
   return (
-    <div ref={boxRef} style={{ position: 'fixed', top: 0, left: 0, zIndex: 9999, pointerEvents: 'none', willChange: 'transform' }}>
+    <div className="sync-buddy" ref={boxRef} style={{ position: 'fixed', top: 0, left: 0, zIndex: 9999, pointerEvents: 'none', willChange: 'transform' }}>
       <div className={jump ? 'sync-jump' : 'sync-float'} style={{ position: 'relative' }}>
         <div ref={tiltRef} style={{ transformOrigin: '50% 90%' }}>
           <svg width="64" height="74" viewBox="0 0 64 74">

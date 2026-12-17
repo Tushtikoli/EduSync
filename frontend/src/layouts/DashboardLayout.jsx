@@ -1,3 +1,4 @@
+import { SettingsBulb } from '../campus/CampusExtras'
 import { useState } from 'react'
 import Sidebar from '../components/Sidebar'
 import AdminPlus from '../components/admin/AdminPlus'
@@ -32,6 +33,7 @@ export default function DashboardLayout({ children, role }) {
       </div>
       <div className={'es-overlay' + (open ? ' show' : '')} onClick={close} />
       <Sidebar role={role} open={open} onClose={close} />
+      <SettingsBulb user={{ name: localStorage.getItem('full_name') || role, department: localStorage.getItem('department'), role }} />
       <main
         className="es-main"
         style={{

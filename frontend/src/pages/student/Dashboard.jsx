@@ -1,3 +1,4 @@
+import { NoticeBar } from '../../campus/CampusExtras'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
@@ -119,6 +120,8 @@ export default function Dashboard() {
         </div>
         <div style={{ position: 'relative', marginRight: 24 }}><Rocket /></div>
       </div>
+
+      <NoticeBar role="student" />
 
       {/* OVERVIEW */}
       <h2 style={title}>Overview</h2>

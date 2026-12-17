@@ -107,7 +107,7 @@ export default function StudentAssignments() {
               const urgencyColor = sub ? '#10b981' : getUrgencyColor(daysLeft)
               const note_ = notes[a.id]
               return (
-                <div key={a.id} style={{
+                <div className="es-tile" key={a.id} style={{
                   background: 'white', borderRadius: '20px', padding: '1.5rem',
                   boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
                   border: '1px solid #f1f5f9',

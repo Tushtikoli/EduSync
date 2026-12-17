@@ -12,7 +12,10 @@ from app.models.user import User
 MAX_STRIKES = 3
 
 # Add more words here. Lowercase.
-BAD_WORDS = ["idiot", "stupid", "shut up", "moron", "dumb", "loser"]
+BAD_WORDS = ["idiot", "stupid", "shut up", "moron", "dumb", "loser",
+             "fuck", "fucking", "shit", "bitch", "bastard", "asshole", "madarchod", "maderchod",
+             "bhenchod", "behenchod", "chutiya", "chutiye", "gandu", "bhosdike", "harami",
+             "haramkhor", "randi", "kamina", "kameena", "bsdk"]
 
 
 def count_strikes(db: Session, student_id) -> int:

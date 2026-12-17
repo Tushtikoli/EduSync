@@ -1,3 +1,4 @@
+import { Greeting, NoticeBar } from '../../campus/CampusExtras'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardLayout from '../../layouts/DashboardLayout'
@@ -52,12 +53,7 @@ function getFirstName() {
   }
 }
 
-function greeting() {
-  const h = new Date().getHours()
-  if (h < 12) return 'Good morning'
-  if (h < 17) return 'Good afternoon'
-  return 'Good evening'
-}
+
 
 export default function TeacherDashboard() {
   const [alerts, setAlerts] = useState(ALERTS)
@@ -85,12 +81,8 @@ export default function TeacherDashboard() {
       `}</style>
 
       <div style={{ maxWidth: '1000px', margin: '0 auto', fontFamily: FONT, color: C.ink }}>
-        <h1 style={{ fontSize: '2.25rem', fontWeight: 700, lineHeight: 1.1 }}>
-          {greeting()}, {getFirstName()}
-        </h1>
-        <p style={{ marginTop: '0.4rem', marginBottom: '1.75rem', fontFamily: "'Poppins', sans-serif", opacity: 0.7 }}>
-          You have {TODAY.length} classes today.
-        </p>
+        <Greeting name={getFirstName()} />
+        <NoticeBar role="teacher" />
 
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '1rem', marginBottom: '1.75rem' }}>
