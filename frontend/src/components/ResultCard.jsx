@@ -9,7 +9,7 @@ export default function ResultCard({ limit = 0 }) {
   const [list, setList] = useState(null)
 
   useEffect(() => {
-    fetch('http://localhost:8000/results/me', {
+    fetch((import.meta.env.VITE_API_URL || 'http://localhost:8000') + '/results/me', {
       headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
     })
       .then((r) => (r.ok ? r.json() : []))

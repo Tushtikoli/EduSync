@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 
-const API = 'http://localhost:8000'
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const INK = '#1B1340'
 const PASS_PCT = 35
 const token = () => localStorage.getItem('token')
